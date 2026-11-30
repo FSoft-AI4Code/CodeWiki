@@ -132,6 +132,10 @@ on:
         description: 'Review mode: pr (diff-scoped), sweep (whole-repo scanner) or mine (rule mining over the full checkout).'
         required: false
         default: 'sweep'
+      review_kind:
+        description: 'What the review looks for: general or security. A security review is the same review (triggers, settings, models, verifier, poster, check rule) looking for security problems only, with its own summary comment and check run.'
+        required: false
+        default: 'general'
       hub_base_url:
         description: 'Absolute hub origin. Dispatches carry it Code Documentation style; pull_request runs fall back to the org/repo Actions variable FLAMINGO_HUB_BASE_URL (shipped by Sync Secrets).'
         required: false
@@ -153,6 +157,7 @@ on:
 env:
   RUN_ID: ${{ github.event.client_payload.run_id || github.event.inputs.run_id || '' }}
   MODE: ${{ github.event.client_payload.mode || github.event.inputs.mode || ((github.event_name == 'pull_request' || github.event_name == 'issue_comment') && 'pr' || 'sweep') }}
+  REVIEW_KIND: ${{ github.event.client_payload.review_kind || github.event.inputs.review_kind || 'general' }}
   HUB_BASE_URL: ${{ github.event.client_payload.hub_base_url || github.event.inputs.hub_base_url || vars.FLAMINGO_HUB_BASE_URL }}
   REVIEW_BUDGET_CHARS: ${{ github.event.client_payload.review_budget_chars || github.event.inputs.review_budget_chars || '' }}
 
@@ -189,8 +194,9 @@ jobs:
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       ((github.event.action == 'labeled' && github.event.label.name == 'flamingo-review') ||
+       (github.event.action == 'labeled' && github.event.label.name == 'flamingo-security-review') ||
        (github.event.action == 'synchronize' &&
-        contains(github.event.pull_request.labels.*.name, 'flamingo-review')))
+        (contains(github.event.pull_request.labels.*.name, 'flamingo-review') || contains(github.event.pull_request.labels.*.name, 'flamingo-security-review'))))
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -205,8 +211,12 @@ jobs:
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
           printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN" > "$CURL_CFG"
-          curl -sS --max-time 30 -K "$CURL_CFG" -X DELETE \
-            "${GITHUB_API_URL:-https://api.github.com}/repos/$REPO_FULL/issues/$PR_NUMBER/labels/flamingo-review" > /dev/null || true
+          # Both on-demand labels (the regular and the security review's): a label that is not on the pull request
+          # answers 404, which is ignored.
+          for label in flamingo-review flamingo-security-review; do
+            curl -sS --max-time 30 -K "$CURL_CFG" -X DELETE \
+              "${GITHUB_API_URL:-https://api.github.com}/repos/$REPO_FULL/issues/$PR_NUMBER/labels/$label" > /dev/null || true
+          done
 
   # Resolves a COMMENT COMMAND into the pull-request context the review job
   # needs, and refuses the cases the job 'if' provably cannot judge.
@@ -250,7 +260,10 @@ jobs:
         github.event.sender.type != 'Bot' &&
         (contains(github.event.comment.body, '[x] Review the new commits') ||
          contains(github.event.comment.body, '[x] Review the whole diff again') ||
-         contains(github.event.comment.body, '[x] Review this pull request'))))
+         contains(github.event.comment.body, '[x] Review this pull request') ||
+         contains(github.event.comment.body, '[x] Run a security review') ||
+         contains(github.event.comment.body, '[x] Security-check the new commits') ||
+         contains(github.event.comment.body, '[x] Security-check the whole diff again'))))
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -264,6 +277,8 @@ jobs:
       head_sha: ${{ steps.resolve.outputs.head_sha }}
       base_ref: ${{ steps.resolve.outputs.base_ref }}
       full: ${{ steps.resolve.outputs.full }}
+      # 'security' when the command or box asked for a security review, else 'general'.
+      kind: ${{ steps.resolve.outputs.kind }}
     steps:
       - name: Resolve the pull request behind the comment
         id: resolve
@@ -355,15 +370,21 @@ jobs:
           # Which of the two passes was asked for, in whichever lane asked.
           # A TYPED command is a prefix test; a CHECKED BOX is a substring test,
           # because the box sits inside a whole rendered comment.
+          # And which KIND: a security box or '@flamingo-review security' asks for a security review.
           FULL=false
+          KIND=general
           case "$EVENT_ACTION" in
             edited)
               case "$COMMENT_BODY" in
+                *"[x] Security-check the whole diff again"*) KIND=security; FULL=true ;;
+                *"[x] Security-check the new commits"*|*"[x] Run a security review"*) KIND=security ;;
                 *"[x] Review the whole diff again"*) FULL=true ;;
               esac
               ;;
             *)
               case "$COMMENT_BODY" in
+                '@flamingo-review security full'*) KIND=security; FULL=true ;;
+                '@flamingo-review security'*) KIND=security ;;
                 '@flamingo-review full'*) FULL=true ;;
               esac
               ;;
@@ -381,7 +402,7 @@ jobs:
           # trigger workflows — so it cannot loop back into this job.
           if [ "$EVENT_ACTION" = "edited" ]; then
             printf '%s' "$COMMENT_BODY" \
-              | sed -e 's/\[x\] Review the new commits/[ ] Review the new commits/' -e 's/\[x\] Review the whole diff again/[ ] Review the whole diff again/' -e 's/\[x\] Review this pull request/[ ] Review this pull request/' \
+              | sed -e 's/\[x\] Review the new commits/[ ] Review the new commits/' -e 's/\[x\] Review the whole diff again/[ ] Review the whole diff again/' -e 's/\[x\] Review this pull request/[ ] Review this pull request/' -e 's/\[x\] Run a security review/[ ] Run a security review/' -e 's/\[x\] Security-check the new commits/[ ] Security-check the new commits/' -e 's/\[x\] Security-check the whole diff again/[ ] Security-check the whole diff again/' \
               | jq -Rs '{body: .}' \
               | curl -sS --max-time 30 -K "$CURL_CFG" -X PATCH \
                   -H "Accept: application/vnd.github+json" \
@@ -394,6 +415,7 @@ jobs:
             echo "head_sha=$HEAD_SHA"
             echo "base_ref=$BASE_REF"
             echo "full=$FULL"
+            echo "kind=$KIND"
           } >> "$GITHUB_OUTPUT"
 
   # A pull request that ENTERS review is INVITED, not reviewed. This job posts
@@ -444,6 +466,8 @@ jobs:
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
           printf 'header = "Authorization: Bearer %s"\n' "$WEBHOOK_SECRET" > "$CURL_CFG"
+          # Every hub request below reads its retries from the same config file (CURL_RETRY_CONFIG).
+          printf '%s\n' 'retry = 3' 'retry-delay = 2' 'retry-all-errors' >> "$CURL_CFG"
           # The scripts surface. load_script_manifest pins SCRIPTS_BASE_URL to it.
           CI_SCRIPTS_URL="${HUB_BASE_URL%/}/api/ci/scripts"
 
@@ -584,7 +608,7 @@ jobs:
     needs: [resolve_command]
     if: >-
       always() &&
-      (needs.resolve_command.outputs.proceed == 'true' ||
+      ((needs.resolve_command.outputs.proceed == 'true' && needs.resolve_command.outputs.kind != 'security') ||
        (github.event_name == 'pull_request' &&
         (github.event.pull_request.user.type != 'Bot' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
@@ -636,6 +660,8 @@ jobs:
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
           printf 'header = "Authorization: Bearer %s"\n' "$WEBHOOK_SECRET" > "$CURL_CFG"
+          # Every hub request below reads its retries from the same config file (CURL_RETRY_CONFIG).
+          printf '%s\n' 'retry = 3' 'retry-delay = 2' 'retry-all-errors' >> "$CURL_CFG"
           # The scripts surface. load_script_manifest pins SCRIPTS_BASE_URL to it.
           CI_SCRIPTS_URL="${HUB_BASE_URL%/}/api/ci/scripts"
 
@@ -758,7 +784,7 @@ jobs:
           REVIEW_REPO: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || needs.resolve_command.outputs.head_sha }}
-        run: $HUB_NODE /tmp/code-review-tests.mjs setup --plan-out "$RUNNER_TEMP/test-plan.json" --kinds test,mutation,check --base "${{ format('origin/{0}', github.event.pull_request.base.ref || needs.resolve_command.outputs.base_ref) }}"
+        run: $HUB_NODE /tmp/code-review-tests.mjs setup --plan-out "$RUNNER_TEMP/test-plan.json" --kinds test,mutation,check --skip-check-kinds security --base "${{ format('origin/{0}', github.event.pull_request.base.ref || needs.resolve_command.outputs.base_ref) }}"
 
       - name: Set up java
         if: steps.plan.outputs.covered != '1' && steps.plan.outputs.java != ''
@@ -796,7 +822,7 @@ jobs:
           FLAMINGO_TEST_SECRET_2: ${{ steps.plan.outputs.secret_2_name != '' && secrets[steps.plan.outputs.secret_2_name] || '' }}
           FLAMINGO_TEST_SECRET_3_ENV: ${{ steps.plan.outputs.secret_3_env }}
           FLAMINGO_TEST_SECRET_3: ${{ steps.plan.outputs.secret_3_name != '' && secrets[steps.plan.outputs.secret_3_name] || '' }}
-        run: $HUB_NODE /tmp/code-review-tests.mjs run --plan-file "$RUNNER_TEMP/test-plan.json" --kinds test,mutation,check --out "$RUNNER_TEMP/stage2.json" --base "${{ format('origin/{0}', github.event.pull_request.base.ref || needs.resolve_command.outputs.base_ref) }}" --fail-on-failure
+        run: $HUB_NODE /tmp/code-review-tests.mjs run --plan-file "$RUNNER_TEMP/test-plan.json" --kinds test,mutation,check --skip-check-kinds security --out "$RUNNER_TEMP/stage2.json" --base "${{ format('origin/{0}', github.event.pull_request.base.ref || needs.resolve_command.outputs.base_ref) }}" --fail-on-failure
 
       - name: Post the tests and checks on the pull request
         if: always() && (steps.run.outcome == 'success' || steps.run.outcome == 'failure')
@@ -865,6 +891,8 @@ jobs:
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
           printf 'header = "Authorization: Bearer %s"\n' "$WEBHOOK_SECRET" > "$CURL_CFG"
+          # Every hub request below reads its retries from the same config file (CURL_RETRY_CONFIG).
+          printf '%s\n' 'retry = 3' 'retry-delay = 2' 'retry-all-errors' >> "$CURL_CFG"
           # The scripts surface. load_script_manifest pins SCRIPTS_BASE_URL to it.
           CI_SCRIPTS_URL="${HUB_BASE_URL%/}/api/ci/scripts"
 
@@ -983,7 +1011,7 @@ jobs:
           HUB_TOKEN: ${{ secrets.FLAMINGO_HUB_SECRET }}
           REVIEW_REPO: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: $HUB_NODE /tmp/code-review-tests.mjs setup --plan-out "$RUNNER_TEMP/test-plan.json" --kinds test,mutation,check --sweep
+        run: $HUB_NODE /tmp/code-review-tests.mjs setup --plan-out "$RUNNER_TEMP/test-plan.json" ${{ (github.event.client_payload.review_kind || inputs.review_kind) == 'security' && '--kinds check --check-kinds security' || '--kinds test,mutation,check --skip-check-kinds security' }} --sweep
 
       - name: Set up java
         if: steps.plan.outputs.covered != '1' && steps.plan.outputs.java != ''
@@ -1021,7 +1049,7 @@ jobs:
           FLAMINGO_TEST_SECRET_2: ${{ steps.plan.outputs.secret_2_name != '' && secrets[steps.plan.outputs.secret_2_name] || '' }}
           FLAMINGO_TEST_SECRET_3_ENV: ${{ steps.plan.outputs.secret_3_env }}
           FLAMINGO_TEST_SECRET_3: ${{ steps.plan.outputs.secret_3_name != '' && secrets[steps.plan.outputs.secret_3_name] || '' }}
-        run: $HUB_NODE /tmp/code-review-tests.mjs run --plan-file "$RUNNER_TEMP/test-plan.json" --kinds test,mutation,check --out "$RUNNER_TEMP/stage2.json" --sweep --fail-on-failure
+        run: $HUB_NODE /tmp/code-review-tests.mjs run --plan-file "$RUNNER_TEMP/test-plan.json" ${{ (github.event.client_payload.review_kind || inputs.review_kind) == 'security' && '--kinds check --check-kinds security' || '--kinds test,mutation,check --skip-check-kinds security' }} --out "$RUNNER_TEMP/stage2.json" --sweep --fail-on-failure
 
       - name: Hand the results to the sweep review
         if: always() && (steps.run.outcome == 'success' || steps.run.outcome == 'failure')
@@ -1043,14 +1071,254 @@ jobs:
             jq -r '.lanes[] | "| \(.name // .kind) | \(.project) | \(.status)\(if .advisory then " (advisory)" else "" end) | \(.seconds // "") |"' "$RUNNER_TEMP/stage2.json"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # A SECURITY review's own tools over the change (securityChecksJob): the
+  # repository's security checks only. Its stage2.json goes to the security
+  # review, which turns each result on the change's lines into a finding.
+  security_checks:
+    name: Flamingo Code Review / security checks
+    concurrency:
+      group: flamingo-security-checks-${{ github.event.pull_request.number || github.event.issue.number || github.run_id }}
+      cancel-in-progress: true
+    needs: [resolve_command]
+    if: >-
+      always() &&
+      ((needs.resolve_command.outputs.proceed == 'true' && needs.resolve_command.outputs.kind == 'security') ||
+       (github.event_name == 'pull_request' &&
+        (github.event.pull_request.user.type != 'Bot' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        ((github.event.action == 'labeled' && github.event.label.name == 'flamingo-security-review') ||
+         (github.event.action == 'synchronize' &&
+          (contains(github.event.pull_request.labels.*.name, 'flamingo-security-review') ||
+           (github.event.pull_request.draft == false &&
+            contains(github.event.pull_request.labels.*.name, 'flamingo-security-review-always'))))))))
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      # Fail LOUD, not silent: a pull_request run on a repo whose org never set
+      # FLAMINGO_HUB_BASE_URL would otherwise curl an empty origin and die with
+      # an unrelated error. Also normalizes a trailing slash ONCE for every
+      # downstream consumer (a value of https://hub.example/ would otherwise
+      # yield //api double-slash paths in four places).
+      - name: Validate configuration
+        run: |
+          if [ -z "$HUB_BASE_URL" ]; then
+            echo "::error::HUB_BASE_URL is empty — set the org Actions variable FLAMINGO_HUB_BASE_URL (or pass hub_base_url in the dispatch payload)."
+            exit 1
+          fi
+          echo "HUB_BASE_URL=${HUB_BASE_URL%/}" >> "$GITHUB_ENV"
+
+      - name: Check out the change
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || needs.resolve_command.outputs.head_sha }}
+          persist-credentials: false
+
+      - name: Download the tests runner from the hub
+        env:
+          WEBHOOK_SECRET: ${{ secrets.FLAMINGO_HUB_SECRET }}
+        run: |
+          set -euo pipefail
+
+          SCRIPT_MANIFEST=/tmp/flamingo-script-manifest.json
+          # WEBHOOK_SECRET reaches curl through a 0600 config file, never argv — see
+          # curlAuthPreamble, which always traps the removal.
+          CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
+          trap 'rm -f "$CURL_CFG"' EXIT
+          printf 'header = "Authorization: Bearer %s"\n' "$WEBHOOK_SECRET" > "$CURL_CFG"
+          # Every hub request below reads its retries from the same config file (CURL_RETRY_CONFIG).
+          printf '%s\n' 'retry = 3' 'retry-delay = 2' 'retry-all-errors' >> "$CURL_CFG"
+          # The scripts surface. load_script_manifest pins SCRIPTS_BASE_URL to it.
+          CI_SCRIPTS_URL="${HUB_BASE_URL%/}/api/ci/scripts"
+
+          # _try_manifest <base> — 0 loaded, 1 no manifest surface there, 2 fatal.
+          # The manifest is asked for ONE group: its keys are the files to download.
+          _try_manifest() {
+            local base="$1" code
+            code=$(curl -sS -w '%{http_code}' -o "$SCRIPT_MANIFEST" \
+              -K "$CURL_CFG" \
+              "$base/manifest.json?group=$SCRIPT_GROUP") || code="000"
+
+            if [ "$code" = "404" ]; then rm -f "$SCRIPT_MANIFEST"; return 1; fi
+            if [ "$code" != "200" ]; then
+              echo "❌ manifest request to $base failed (HTTP $code)"
+              rm -f "$SCRIPT_MANIFEST"
+              return 2
+            fi
+            # The digests are the TOP-LEVEL object. successResponse is the standard
+            # emitter but it does NOT add a wrapper — it is NextResponse.json(data)
+            # plus the no-store header — so there is no .data to reach through.
+            # A 200 that is not a manifest is how a hub which does not serve this path
+            # answers (the proxy rewrites unknown routes and returns HTML), so it
+            # means "wrong surface", not "corrupt".
+            if ! jq -e 'type == "object" and length > 0 and (to_entries | all(.value | type == "string"))' "$SCRIPT_MANIFEST" >/dev/null 2>&1; then
+              rm -f "$SCRIPT_MANIFEST"
+              return 1
+            fi
+            return 0
+          }
+
+          # load_script_manifest <group>
+          load_script_manifest() {
+            SCRIPT_GROUP="$1"
+            # "cmd; rc=$?" dies under the set -euo pipefail these steps run with —
+            # errexit fires before rc is read and the step ends with NO output. And
+            # "if ! cmd; then rc=$?" is worse: inside the branch $? is the status of
+            # the NEGATION (0), so every failure reads as success. "|| rc=$?" is the
+            # one form that both suppresses errexit and preserves the real code.
+            local rc=0
+            _try_manifest "$CI_SCRIPTS_URL" || rc=$?
+            if [ "$rc" = "0" ]; then
+              SCRIPTS_BASE_URL="$CI_SCRIPTS_URL"
+              echo "✅ script manifest loaded ($(jq -r 'length' "$SCRIPT_MANIFEST") scripts)"
+              return 0
+            fi
+            if [ "$rc" = "2" ]; then exit 1; fi
+
+            # No manifest on the scripts surface: a hub older than the manifest
+            # itself. The manifest is the file list, so there is nothing to download.
+            echo "❌ no script manifest on this hub ($HUB_BASE_URL): it cannot name the $SCRIPT_GROUP scripts. Redeploy the hub."
+            exit 1
+          }
+
+          # download_script_group <group> — the hub names the files, this workflow
+          # names only the group. Downloads every script of the group, in served order.
+          download_script_group() {
+            load_script_manifest "$1"
+            local name
+            # The loop runs in THIS shell (no pipe), so a failed download exits the step.
+            while IFS= read -r name; do
+              download_and_verify "$name"
+            done < <(jq -r 'keys_unsorted[]' "$SCRIPT_MANIFEST")
+          }
+
+          download_and_verify() {
+            local script_name="$1"
+            local output_path="/tmp/$script_name"
+
+            local expected_hash
+            expected_hash=$(jq -r --arg n "$script_name" '.[$n] // empty' "$SCRIPT_MANIFEST")
+            if [ -z "$expected_hash" ]; then
+              echo "❌ $script_name is not in the server's script manifest!"
+              echo "   The hub serves no such script, or it failed to read on the server."
+              exit 1
+            fi
+            if ! printf '%s' "$expected_hash" | grep -Eq '^[0-9a-f]{64}$'; then
+              echo "❌ the manifest entry for $script_name is not a SHA-256 digest — refusing to run it."
+              exit 1
+            fi
+
+            curl -fsSL "$SCRIPTS_BASE_URL/$script_name" \
+              -K "$CURL_CFG" \
+              -o "$output_path"
+
+            local actual_hash
+            actual_hash=$(shasum -a 256 "$output_path" | cut -d' ' -f1)
+
+            if [ "$actual_hash" != "$expected_hash" ]; then
+              echo "❌ HASH MISMATCH for $script_name!"
+              echo "   Expected: $expected_hash"
+              echo "   Actual:   $actual_hash"
+              echo "   The download was corrupted in transit — both values come from the same deployment."
+              exit 1
+            fi
+
+            # Make shell scripts executable
+            if [[ "$script_name" == *.sh ]]; then
+              chmod +x "$output_path"
+            fi
+
+            echo "✅ $script_name verified (hash: ${actual_hash:0:16}...)"
+          }
+
+          download_script_group "review-ci-tests"
+
+          # The hub's scripts run on the runner's own Node, recorded here before
+          # any setup step: a repository may pin an old one (meshcentral), which
+          # its commands get and these scripts must not.
+          echo "HUB_NODE=$(command -v node)" >> "$GITHUB_ENV"
+
+      # Reads the repository's files and the hub's plan; runs none of the
+      # repository's code. Saves the plan for the run step, which holds no hub
+      # credential. When the repository counts a developer's machine and that
+      # machine already ran this commit's tests and checks under the same plan
+      # and passed, says so (covered=1) and nothing else runs.
+      - name: Plan the security checks of this change
+        id: plan
+        env:
+          HUB_TOKEN: ${{ secrets.FLAMINGO_HUB_SECRET }}
+          REVIEW_REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || needs.resolve_command.outputs.head_sha }}
+        run: $HUB_NODE /tmp/code-review-tests.mjs setup --plan-out "$RUNNER_TEMP/test-plan.json" --kinds check --check-kinds security --base "${{ format('origin/{0}', github.event.pull_request.base.ref || needs.resolve_command.outputs.base_ref) }}"
+
+      - name: Set up java
+        if: steps.plan.outputs.covered != '1' && steps.plan.outputs.java != ''
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '${{ steps.plan.outputs.java }}'
+
+      - name: Set up node
+        if: steps.plan.outputs.covered != '1' && steps.plan.outputs.node != ''
+        uses: actions/setup-node@v5
+        with:
+          node-version: '${{ steps.plan.outputs.node }}'
+
+      - name: Set up python
+        if: steps.plan.outputs.covered != '1' && steps.plan.outputs.python != ''
+        uses: actions/setup-python@v6
+        with:
+          python-version: '${{ steps.plan.outputs.python }}'
+
+      - name: Set up go
+        if: steps.plan.outputs.covered != '1' && steps.plan.outputs.go != ''
+        uses: actions/setup-go@v6
+        with:
+          go-version: '${{ steps.plan.outputs.go }}'
+
+      - name: Run the security checks
+        id: run
+        if: steps.plan.outputs.covered != '1'
+        env:
+          REVIEW_REPO: ${{ github.repository }}
+          FLAMINGO_TEST_SECRET_1_ENV: ${{ steps.plan.outputs.secret_1_env }}
+          FLAMINGO_TEST_SECRET_1: ${{ steps.plan.outputs.secret_1_name != '' && secrets[steps.plan.outputs.secret_1_name] || '' }}
+          FLAMINGO_TEST_SECRET_2_ENV: ${{ steps.plan.outputs.secret_2_env }}
+          FLAMINGO_TEST_SECRET_2: ${{ steps.plan.outputs.secret_2_name != '' && secrets[steps.plan.outputs.secret_2_name] || '' }}
+          FLAMINGO_TEST_SECRET_3_ENV: ${{ steps.plan.outputs.secret_3_env }}
+          FLAMINGO_TEST_SECRET_3: ${{ steps.plan.outputs.secret_3_name != '' && secrets[steps.plan.outputs.secret_3_name] || '' }}
+        run: $HUB_NODE /tmp/code-review-tests.mjs run --plan-file "$RUNNER_TEMP/test-plan.json" --kinds check --check-kinds security --out "$RUNNER_TEMP/stage2.json" --base "${{ format('origin/{0}', github.event.pull_request.base.ref || needs.resolve_command.outputs.base_ref) }}"
+
+      - name: Hand the results to the security review
+        if: always() && (steps.run.outcome == 'success' || steps.run.outcome == 'failure')
+        uses: actions/upload-artifact@v4
+        with:
+          name: flamingo-security-checks
+          path: ${{ runner.temp }}/stage2.json
+          if-no-files-found: ignore
+          retention-days: 1
+
   review:
     # Superseding a PR cancels the in-flight review of the stale head SHA; the
     # fresh run reviews (and reports on) the new one. The always() report step
     # still fires on the cancelled job, so its row records 'cancelled' rather
     # than dangling. Job-level on purpose — see the note above permissions.
+    # One group PER KIND: a security review never cancels the regular review of the same pull request.
     concurrency:
-      group: flamingo-code-review-${{ github.event.pull_request.number || github.event.issue.number || github.run_id }}
+      group: flamingo-code-review-${{ github.event.pull_request.number || github.event.issue.number || github.run_id }}-${{ matrix.kind }}
       cancel-in-progress: true
+    # One entry per kind of review this event asked for (general, security, or both): each is its own run row, summary
+    # comment and check run, with the same steps. REVIEW_KIND is what every shipped script reads.
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: ${{ fromJSON(format('[{0}{1}{2}]', ((((github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') && (github.event.client_payload.review_kind || inputs.review_kind) != 'security') || (needs.resolve_command.outputs.proceed == 'true' && needs.resolve_command.outputs.kind != 'security') || (github.event.pull_request.user.type != 'Bot' && github.event.pull_request.head.repo.full_name == github.repository && ((github.event.action == 'labeled' && github.event.label.name == 'flamingo-review') || (github.event.action == 'synchronize' && (contains(github.event.pull_request.labels.*.name, 'flamingo-review') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'flamingo-review-always')))))))) && '"general"' || '', (((((github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') && (github.event.client_payload.review_kind || inputs.review_kind) != 'security') || (needs.resolve_command.outputs.proceed == 'true' && needs.resolve_command.outputs.kind != 'security') || (github.event.pull_request.user.type != 'Bot' && github.event.pull_request.head.repo.full_name == github.repository && ((github.event.action == 'labeled' && github.event.label.name == 'flamingo-review') || (github.event.action == 'synchronize' && (contains(github.event.pull_request.labels.*.name, 'flamingo-review') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'flamingo-review-always')))))))) && ((((github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') && (github.event.client_payload.review_kind || inputs.review_kind) == 'security') || (needs.resolve_command.outputs.proceed == 'true' && needs.resolve_command.outputs.kind == 'security') || (github.event.pull_request.user.type != 'Bot' && github.event.pull_request.head.repo.full_name == github.repository && ((github.event.action == 'labeled' && github.event.label.name == 'flamingo-security-review') || (github.event.action == 'synchronize' && (contains(github.event.pull_request.labels.*.name, 'flamingo-security-review') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'flamingo-security-review-always'))))))))) && ',' || '', ((((github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') && (github.event.client_payload.review_kind || inputs.review_kind) == 'security') || (needs.resolve_command.outputs.proceed == 'true' && needs.resolve_command.outputs.kind == 'security') || (github.event.pull_request.user.type != 'Bot' && github.event.pull_request.head.repo.full_name == github.repository && ((github.event.action == 'labeled' && github.event.label.name == 'flamingo-security-review') || (github.event.action == 'synchronize' && (contains(github.event.pull_request.labels.*.name, 'flamingo-security-review') || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'flamingo-security-review-always')))))))) && '"security"' || '')) }}
+    env:
+      REVIEW_KIND: ${{ matrix.kind }}
     # Skip actual work when triggered by push (push only registers the
     # workflow with GitHub, which is what lets workflow_dispatch target a
     # setup branch before the install PR merges).
@@ -1082,20 +1350,28 @@ jobs:
     # is skipped, and a skipped dependency would otherwise skip this job too —
     # i.e. adding the comment trigger would have silently disabled every
     # existing trigger. always() re-admits them; the clauses below still decide.
-    needs: [resolve_command, sweep_checks]
+    needs: [resolve_command, sweep_checks, security_checks]
     if: >-
       always() &&
       github.event_name != 'push' &&
-      (github.event_name == 'repository_dispatch' ||
-       needs.resolve_command.outputs.proceed == 'true' ||
-       github.event_name == 'workflow_dispatch' ||
+      ((((github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') && (github.event.client_payload.review_kind || inputs.review_kind) != 'security') ||
+       (needs.resolve_command.outputs.proceed == 'true' && needs.resolve_command.outputs.kind != 'security') ||
        (github.event.pull_request.user.type != 'Bot' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
         ((github.event.action == 'labeled' && github.event.label.name == 'flamingo-review') ||
          (github.event.action == 'synchronize' &&
           (contains(github.event.pull_request.labels.*.name, 'flamingo-review') ||
            (github.event.pull_request.draft == false &&
-            contains(github.event.pull_request.labels.*.name, 'flamingo-review-always')))))))
+            contains(github.event.pull_request.labels.*.name, 'flamingo-review-always'))))))) ||
+       (((github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') && (github.event.client_payload.review_kind || inputs.review_kind) == 'security') ||
+       (needs.resolve_command.outputs.proceed == 'true' && needs.resolve_command.outputs.kind == 'security') ||
+       (github.event.pull_request.user.type != 'Bot' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        ((github.event.action == 'labeled' && github.event.label.name == 'flamingo-security-review') ||
+         (github.event.action == 'synchronize' &&
+          (contains(github.event.pull_request.labels.*.name, 'flamingo-security-review') ||
+           (github.event.pull_request.draft == false &&
+            contains(github.event.pull_request.labels.*.name, 'flamingo-security-review-always'))))))))
     runs-on: ubuntu-latest
     # NO custom timeout-minutes — deliberately. GitHub's 6h hosted-runner
     # ceiling is the only clock: on hitting it the always() report step still
@@ -1135,6 +1411,8 @@ jobs:
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
           printf 'header = "Authorization: Bearer %s"\n' "$WEBHOOK_SECRET" > "$CURL_CFG"
+          # Every hub request below reads its retries from the same config file (CURL_RETRY_CONFIG).
+          printf '%s\n' 'retry = 3' 'retry-delay = 2' 'retry-all-errors' >> "$CURL_CFG"
           # The scripts surface. load_script_manifest pins SCRIPTS_BASE_URL to it.
           CI_SCRIPTS_URL="${HUB_BASE_URL%/}/api/ci/scripts"
 
@@ -1300,6 +1578,8 @@ jobs:
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
           printf 'header = "Authorization: Bearer %s"\n' "$WEBHOOK_SECRET" > "$CURL_CFG"
+          # Every hub request below reads its retries from the same config file (CURL_RETRY_CONFIG).
+          printf '%s\n' 'retry = 3' 'retry-delay = 2' 'retry-all-errors' >> "$CURL_CFG"
           # The scripts surface. load_script_manifest pins SCRIPTS_BASE_URL to it.
           CI_SCRIPTS_URL="${HUB_BASE_URL%/}/api/ci/scripts"
 
@@ -1542,6 +1822,17 @@ jobs:
           name: flamingo-sweep-stage2
           path: ${{ runner.temp }}/sweep-stage2
 
+      # A SECURITY review of a pull request reviews what its security checks
+      # found too (security_checks): each result on the change's lines a
+      # finding. Absent when that job did not run; the review runs either way.
+      - name: Take the security checks
+        if: env.MODE == 'pr' && env.REVIEW_KIND == 'security'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: flamingo-security-checks
+          path: ${{ runner.temp }}/security-checks
+
       - name: Review with the rules and code graph from the hub
         # The id lets the report step read the reviewer's own degraded output
         # (e.g. skipped_trivial_diff) alongside the rules step's.
@@ -1584,6 +1875,7 @@ jobs:
           CODE_GRAPH_DEPS_DIR: ${{ env.CODE_GRAPH_DEPS_DIR }}
           # A sweep's tests and checks (sweep_checks); read in a sweep only.
           REVIEW_SWEEP_STAGE2_FILE: ${{ runner.temp }}/sweep-stage2/stage2.json
+          REVIEW_SECURITY_CHECKS_FILE: ${{ runner.temp }}/security-checks/stage2.json
         run: /tmp/code-review-run.sh
 
       # Post the findings to the PULL REQUEST itself and publish the
