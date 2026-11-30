@@ -298,6 +298,8 @@ jobs:
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
           printf 'header = "Authorization: Bearer %s"\n' "$WEBHOOK_SECRET" > "$CURL_CFG"
+          # Every hub request below reads its retries from the same config file (CURL_RETRY_CONFIG).
+          printf '%s\n' 'retry = 3' 'retry-delay = 2' 'retry-all-errors' >> "$CURL_CFG"
           # The scripts surface. load_script_manifest pins SCRIPTS_BASE_URL to it.
           CI_SCRIPTS_URL="${HUB_BASE_URL%/}/api/ci/scripts"
 
@@ -532,6 +534,8 @@ jobs:
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
           printf 'header = "Authorization: Bearer %s"\n' "$WEBHOOK_SECRET" > "$CURL_CFG"
+          # Every hub request below reads its retries from the same config file (CURL_RETRY_CONFIG).
+          printf '%s\n' 'retry = 3' 'retry-delay = 2' 'retry-all-errors' >> "$CURL_CFG"
           # The scripts surface. load_script_manifest pins SCRIPTS_BASE_URL to it.
           CI_SCRIPTS_URL="${HUB_BASE_URL%/}/api/ci/scripts"
 
@@ -696,6 +700,8 @@ jobs:
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
           printf 'header = "Authorization: Bearer %s"\n' "$WEBHOOK_SECRET" > "$CURL_CFG"
+          # Every hub request below reads its retries from the same config file (CURL_RETRY_CONFIG).
+          printf '%s\n' 'retry = 3' 'retry-delay = 2' 'retry-all-errors' >> "$CURL_CFG"
           # The scripts surface. load_script_manifest pins SCRIPTS_BASE_URL to it.
           CI_SCRIPTS_URL="${HUB_BASE_URL%/}/api/ci/scripts"
 
