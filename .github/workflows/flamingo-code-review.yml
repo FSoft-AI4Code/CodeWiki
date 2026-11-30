@@ -168,10 +168,13 @@ env:
 # skipped every job — nothing re-reviewed. A skipped job never joins a
 # job-level group.
 
+# Only the review job reads these (every other job states its own). The job's own token reads the repository and
+# writes nothing on a pull request: id-token: write lets each step that writes prove to the hub which repository and
+# workflow it runs in, and the hub answers the Flamingo app's token for that one repository. The review's comments and
+# checks are the app's, like the hub's own "Flamingo Code Review / reviewed" status.
 permissions:
   contents: read
-  pull-requests: write
-  checks: write
+  id-token: write
 
 jobs:
   # Consuming the label is its OWN job, gated on nothing but "that label was
@@ -199,18 +202,34 @@ jobs:
         (contains(github.event.pull_request.labels.*.name, 'flamingo-review') || contains(github.event.pull_request.labels.*.name, 'flamingo-security-review'))))
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
+      # The label is removed by the Flamingo app (APP_TOKEN_LINES).
+      id-token: write
     steps:
       - name: Consume the on-demand review label
+        # Best-effort: losing this race must never fail anything.
+        continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO_FULL: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        # Best-effort: losing this race must never fail anything.
         run: |
+          # The Flamingo app writes everything this step writes on the pull request.
+          case "${HUB_BASE_URL:-}" in https://*) ;; *) echo "::error::HUB_BASE_URL must be the hub's https origin"; exit 1 ;; esac
+          APP_AUTH_CFG=$(mktemp) && chmod 600 "$APP_AUTH_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" > "$APP_AUTH_CFG"
+          ID_TOKEN=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=flamingo-code-review" | jq -r '.value // empty')
+          [ -n "$ID_TOKEN" ] || { rm -f "$APP_AUTH_CFG"; echo "::error::GitHub issued no identity token (the job needs id-token: write)"; exit 1; }
+          echo "::add-mask::$ID_TOKEN"
+          printf 'header = "Authorization: Bearer %s"\n' "$ID_TOKEN" > "$APP_AUTH_CFG"
+          APP_JSON=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" -X POST "${HUB_BASE_URL%/}/api/ci/code-review/app-token") || APP_JSON=''
+          rm -f "$APP_AUTH_CFG"
+          FLAMINGO_APP_TOKEN=$(printf '%s' "$APP_JSON" | jq -r '.token // empty')
+          FLAMINGO_APP_LOGIN=$(printf '%s' "$APP_JSON" | jq -r '.login // empty')
+          [ -n "$FLAMINGO_APP_TOKEN" ] && [ -n "$FLAMINGO_APP_LOGIN" ] || { echo "::error::the hub answered no Flamingo app token"; exit 1; }
+          echo "::add-mask::$FLAMINGO_APP_TOKEN"
+          export FLAMINGO_APP_TOKEN FLAMINGO_APP_LOGIN
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
-          printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN" > "$CURL_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$FLAMINGO_APP_TOKEN" > "$CURL_CFG"
           # Both on-demand labels (the regular and the security review's): a label that is not on the pull request
           # answers 404, which is ignored.
           for label in flamingo-review flamingo-security-review; do
@@ -266,7 +285,8 @@ jobs:
          contains(github.event.comment.body, '[x] Security-check the whole diff again'))))
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
+      # It reads the pull request, reacts to the command and explains a refusal as the Flamingo app (APP_TOKEN_LINES).
+      id-token: write
     outputs:
       # The review job reads ONLY 'proceed'. Every refusal is a false here plus
       # an explanation posted to the pull request — never a red run, because a
@@ -283,7 +303,6 @@ jobs:
       - name: Resolve the pull request behind the comment
         id: resolve
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO_FULL: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.issue.number }}
           COMMENT_ID: ${{ github.event.comment.id }}
@@ -297,9 +316,24 @@ jobs:
           COMMENT_BODY: ${{ github.event.comment.body }}
         run: |
           set -euo pipefail
+          # The Flamingo app writes everything this step writes on the pull request.
+          case "${HUB_BASE_URL:-}" in https://*) ;; *) echo "::error::HUB_BASE_URL must be the hub's https origin"; exit 1 ;; esac
+          APP_AUTH_CFG=$(mktemp) && chmod 600 "$APP_AUTH_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" > "$APP_AUTH_CFG"
+          ID_TOKEN=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=flamingo-code-review" | jq -r '.value // empty')
+          [ -n "$ID_TOKEN" ] || { rm -f "$APP_AUTH_CFG"; echo "::error::GitHub issued no identity token (the job needs id-token: write)"; exit 1; }
+          echo "::add-mask::$ID_TOKEN"
+          printf 'header = "Authorization: Bearer %s"\n' "$ID_TOKEN" > "$APP_AUTH_CFG"
+          APP_JSON=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" -X POST "${HUB_BASE_URL%/}/api/ci/code-review/app-token") || APP_JSON=''
+          rm -f "$APP_AUTH_CFG"
+          FLAMINGO_APP_TOKEN=$(printf '%s' "$APP_JSON" | jq -r '.token // empty')
+          FLAMINGO_APP_LOGIN=$(printf '%s' "$APP_JSON" | jq -r '.login // empty')
+          [ -n "$FLAMINGO_APP_TOKEN" ] && [ -n "$FLAMINGO_APP_LOGIN" ] || { echo "::error::the hub answered no Flamingo app token"; exit 1; }
+          echo "::add-mask::$FLAMINGO_APP_TOKEN"
+          export FLAMINGO_APP_TOKEN FLAMINGO_APP_LOGIN
           CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
           trap 'rm -f "$CURL_CFG"' EXIT
-          printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN" > "$CURL_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$FLAMINGO_APP_TOKEN" > "$CURL_CFG"
 
           # 'proceed' is written ONCE, at the end, and only on success. Every
           # other exit — a refusal, or the script dying under set -e — leaves it
@@ -439,7 +473,8 @@ jobs:
       github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
+      # The invitation is the summary comment the review later edits: posted as the Flamingo app (APP_TOKEN_LINES).
+      id-token: write
     steps:
       # Fail LOUD, not silent: a pull_request run on a repo whose org never set
       # FLAMINGO_HUB_BASE_URL would otherwise curl an empty origin and die with
@@ -584,15 +619,25 @@ jobs:
         if: steps.rules.outputs.skip != 'true' || steps.rules.outputs.skip_kind == 'corpus_unavailable'
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           WF_RUN_ID: ${{ github.run_id }}
         run: |
-          if grep -aq -- "argv.includes('--invite')" /tmp/code-review-post.mjs; then
-            node /tmp/code-review-post.mjs --invite
-          else
-            echo "the hub's post.mjs predates --invite — the pull request gets no invitation; the comment command still starts a review"
-          fi
+          # The Flamingo app writes everything this step writes on the pull request.
+          case "${HUB_BASE_URL:-}" in https://*) ;; *) echo "::error::HUB_BASE_URL must be the hub's https origin"; exit 1 ;; esac
+          APP_AUTH_CFG=$(mktemp) && chmod 600 "$APP_AUTH_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" > "$APP_AUTH_CFG"
+          ID_TOKEN=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=flamingo-code-review" | jq -r '.value // empty')
+          [ -n "$ID_TOKEN" ] || { rm -f "$APP_AUTH_CFG"; echo "::error::GitHub issued no identity token (the job needs id-token: write)"; exit 1; }
+          echo "::add-mask::$ID_TOKEN"
+          printf 'header = "Authorization: Bearer %s"\n' "$ID_TOKEN" > "$APP_AUTH_CFG"
+          APP_JSON=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" -X POST "${HUB_BASE_URL%/}/api/ci/code-review/app-token") || APP_JSON=''
+          rm -f "$APP_AUTH_CFG"
+          FLAMINGO_APP_TOKEN=$(printf '%s' "$APP_JSON" | jq -r '.token // empty')
+          FLAMINGO_APP_LOGIN=$(printf '%s' "$APP_JSON" | jq -r '.login // empty')
+          [ -n "$FLAMINGO_APP_TOKEN" ] && [ -n "$FLAMINGO_APP_LOGIN" ] || { echo "::error::the hub answered no Flamingo app token"; exit 1; }
+          echo "::add-mask::$FLAMINGO_APP_TOKEN"
+          export FLAMINGO_APP_TOKEN FLAMINGO_APP_LOGIN
+          node /tmp/code-review-post.mjs --invite
 
   # ON REQUEST, never on a plain push: the moments the review job runs (the
   # on-demand label, the comment command or a checkbox, a subscribed push).
@@ -620,13 +665,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # Reads the stage 2 check run a developer's machine posted on this commit, and publishes this job's result on the
-      # pull request's head when a comment started the run (the job's own check lands on the default branch's commit).
-      checks: write
+      # Reads the stage 2 check run a developer's machine posted on this commit.
+      checks: read
       # A repository may map the job's own token for its package registry
       # (secret.GITHUB_TOKEN = GITHUB_TOKEN): reading packages, nothing else.
       packages: read
-      pull-requests: write
+      # The result is posted on the pull request as the Flamingo app (APP_TOKEN_LINES).
+      id-token: write
     steps:
       # Fail LOUD, not silent: a pull_request run on a repo whose org never set
       # FLAMINGO_HUB_BASE_URL would otherwise curl an empty origin and die with
@@ -828,7 +873,6 @@ jobs:
         if: always() && (steps.run.outcome == 'success' || steps.run.outcome == 'failure')
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number || needs.resolve_command.outputs.pr_number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || needs.resolve_command.outputs.head_sha }}
           WF_RUN_ID: ${{ github.run_id }}
@@ -837,11 +881,22 @@ jobs:
           TESTS_CHECK_NAME: ${{ github.event_name == 'issue_comment' && 'Flamingo Code Review / tests and checks' || '' }}
           TESTS_OUTCOME: ${{ steps.run.outcome }}
         run: |
-          if grep -aq -- "argv.includes('--tests')" /tmp/code-review-post.mjs; then
-            "$HUB_NODE" /tmp/code-review-post.mjs --tests
-          else
-            echo "the hub's post.mjs predates --tests — the summary does not show this run; the job result is the check"
-          fi
+          # The Flamingo app writes everything this step writes on the pull request.
+          case "${HUB_BASE_URL:-}" in https://*) ;; *) echo "::error::HUB_BASE_URL must be the hub's https origin"; exit 1 ;; esac
+          APP_AUTH_CFG=$(mktemp) && chmod 600 "$APP_AUTH_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" > "$APP_AUTH_CFG"
+          ID_TOKEN=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=flamingo-code-review" | jq -r '.value // empty')
+          [ -n "$ID_TOKEN" ] || { rm -f "$APP_AUTH_CFG"; echo "::error::GitHub issued no identity token (the job needs id-token: write)"; exit 1; }
+          echo "::add-mask::$ID_TOKEN"
+          printf 'header = "Authorization: Bearer %s"\n' "$ID_TOKEN" > "$APP_AUTH_CFG"
+          APP_JSON=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" -X POST "${HUB_BASE_URL%/}/api/ci/code-review/app-token") || APP_JSON=''
+          rm -f "$APP_AUTH_CFG"
+          FLAMINGO_APP_TOKEN=$(printf '%s' "$APP_JSON" | jq -r '.token // empty')
+          FLAMINGO_APP_LOGIN=$(printf '%s' "$APP_JSON" | jq -r '.login // empty')
+          [ -n "$FLAMINGO_APP_TOKEN" ] && [ -n "$FLAMINGO_APP_LOGIN" ] || { echo "::error::the hub answered no Flamingo app token"; exit 1; }
+          echo "::add-mask::$FLAMINGO_APP_TOKEN"
+          export FLAMINGO_APP_TOKEN FLAMINGO_APP_LOGIN
+          "$HUB_NODE" /tmp/code-review-post.mjs --tests
 
   # A SWEEP's tests and checks over the whole repository, the heavy ones
   # (Trivy, image builds) included: see sweepChecksJob. Its stage2.json goes to
@@ -1747,19 +1802,25 @@ jobs:
         if: (github.event_name == 'pull_request' || needs.resolve_command.outputs.pr_number != '') && steps.rules.outputs.skip != 'true'
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number || needs.resolve_command.outputs.pr_number }}
           WF_RUN_ID: ${{ github.run_id }}
-        # Feature-DETECTED, not assumed: across a deploy boundary this workflow
-        # can be handed a post.mjs that predates --running, which would ignore
-        # the flag and run the full post pass with no findings.json — posting a
-        # bogus verdict mid-review. Grep first; skip quietly if unsupported.
         run: |
-          if grep -aq -- "argv.includes('--running')" /tmp/code-review-post.mjs; then
-            node /tmp/code-review-post.mjs --running
-          else
-            echo "the hub's post.mjs predates --running — skipping the placeholder"
-          fi
+          # The Flamingo app writes everything this step writes on the pull request.
+          case "${HUB_BASE_URL:-}" in https://*) ;; *) echo "::error::HUB_BASE_URL must be the hub's https origin"; exit 1 ;; esac
+          APP_AUTH_CFG=$(mktemp) && chmod 600 "$APP_AUTH_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" > "$APP_AUTH_CFG"
+          ID_TOKEN=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=flamingo-code-review" | jq -r '.value // empty')
+          [ -n "$ID_TOKEN" ] || { rm -f "$APP_AUTH_CFG"; echo "::error::GitHub issued no identity token (the job needs id-token: write)"; exit 1; }
+          echo "::add-mask::$ID_TOKEN"
+          printf 'header = "Authorization: Bearer %s"\n' "$ID_TOKEN" > "$APP_AUTH_CFG"
+          APP_JSON=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" -X POST "${HUB_BASE_URL%/}/api/ci/code-review/app-token") || APP_JSON=''
+          rm -f "$APP_AUTH_CFG"
+          FLAMINGO_APP_TOKEN=$(printf '%s' "$APP_JSON" | jq -r '.token // empty')
+          FLAMINGO_APP_LOGIN=$(printf '%s' "$APP_JSON" | jq -r '.login // empty')
+          [ -n "$FLAMINGO_APP_TOKEN" ] && [ -n "$FLAMINGO_APP_LOGIN" ] || { echo "::error::the hub answered no Flamingo app token"; exit 1; }
+          echo "::add-mask::$FLAMINGO_APP_TOKEN"
+          export FLAMINGO_APP_TOKEN FLAMINGO_APP_LOGIN
+          node /tmp/code-review-post.mjs --running
 
       # An INFRASTRUCTURE skip owes the pull request a word; an opt-out does
       # not. Every PR-facing step above and below is gated on
@@ -1774,15 +1835,25 @@ jobs:
         if: (github.event_name == 'pull_request' || needs.resolve_command.outputs.pr_number != '') && steps.rules.outputs.skip_kind == 'corpus_unavailable'
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number || needs.resolve_command.outputs.pr_number }}
           WF_RUN_ID: ${{ github.run_id }}
         run: |
-          if grep -aq -- "argv.includes('--resolve')" /tmp/code-review-post.mjs; then
-            node /tmp/code-review-post.mjs --resolve corpus_unavailable || true
-          else
-            echo "the hub's post.mjs predates --resolve — the pull request gets no notice"
-          fi
+          # The Flamingo app writes everything this step writes on the pull request.
+          case "${HUB_BASE_URL:-}" in https://*) ;; *) echo "::error::HUB_BASE_URL must be the hub's https origin"; exit 1 ;; esac
+          APP_AUTH_CFG=$(mktemp) && chmod 600 "$APP_AUTH_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" > "$APP_AUTH_CFG"
+          ID_TOKEN=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=flamingo-code-review" | jq -r '.value // empty')
+          [ -n "$ID_TOKEN" ] || { rm -f "$APP_AUTH_CFG"; echo "::error::GitHub issued no identity token (the job needs id-token: write)"; exit 1; }
+          echo "::add-mask::$ID_TOKEN"
+          printf 'header = "Authorization: Bearer %s"\n' "$ID_TOKEN" > "$APP_AUTH_CFG"
+          APP_JSON=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" -X POST "${HUB_BASE_URL%/}/api/ci/code-review/app-token") || APP_JSON=''
+          rm -f "$APP_AUTH_CFG"
+          FLAMINGO_APP_TOKEN=$(printf '%s' "$APP_JSON" | jq -r '.token // empty')
+          FLAMINGO_APP_LOGIN=$(printf '%s' "$APP_JSON" | jq -r '.login // empty')
+          [ -n "$FLAMINGO_APP_TOKEN" ] && [ -n "$FLAMINGO_APP_LOGIN" ] || { echo "::error::the hub answered no Flamingo app token"; exit 1; }
+          echo "::add-mask::$FLAMINGO_APP_TOKEN"
+          export FLAMINGO_APP_TOKEN FLAMINGO_APP_LOGIN
+          node /tmp/code-review-post.mjs --resolve corpus_unavailable || true
 
       - name: Report progress — reviewing
         env:
@@ -1880,10 +1951,9 @@ jobs:
 
       # Post the findings to the PULL REQUEST itself and publish the
       # 'Flamingo Code Review' check run. pull_request events only — a sweep
-      # has no PR to post to (its findings live in the hub dashboard). Uses the
-      # runner's own GITHUB_TOKEN under the workflow's minimal grant
-      # (pull-requests: write for the comments, checks: write for the check
-      # run). One UPSERTED summary comment + inline comments where the diff
+      # has no PR to post to (its findings live in the hub dashboard). Posts as
+      # the Flamingo app (APP_TOKEN_LINES), never with the job's own token.
+      # One UPSERTED summary comment + inline comments where the diff
       # supports them; already-posted fingerprints are never re-commented, so
       # a new push adds only NEW findings. The check run is 'neutral' unless
       # the repo's served mode is 'blocking' AND action_required findings
@@ -1902,12 +1972,27 @@ jobs:
         id: post
         if: (github.event_name == 'pull_request' || needs.resolve_command.outputs.pr_number != '') && steps.rules.outputs.skip != 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEGRADED: ${{ steps.review.outputs.degraded }}
           PR_NUMBER: ${{ github.event.pull_request.number || needs.resolve_command.outputs.pr_number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || needs.resolve_command.outputs.head_sha }}
           WF_RUN_ID: ${{ github.run_id }}
-        run: node /tmp/code-review-post.mjs
+        run: |
+          # The Flamingo app writes everything this step writes on the pull request.
+          case "${HUB_BASE_URL:-}" in https://*) ;; *) echo "::error::HUB_BASE_URL must be the hub's https origin"; exit 1 ;; esac
+          APP_AUTH_CFG=$(mktemp) && chmod 600 "$APP_AUTH_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" > "$APP_AUTH_CFG"
+          ID_TOKEN=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=flamingo-code-review" | jq -r '.value // empty')
+          [ -n "$ID_TOKEN" ] || { rm -f "$APP_AUTH_CFG"; echo "::error::GitHub issued no identity token (the job needs id-token: write)"; exit 1; }
+          echo "::add-mask::$ID_TOKEN"
+          printf 'header = "Authorization: Bearer %s"\n' "$ID_TOKEN" > "$APP_AUTH_CFG"
+          APP_JSON=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" -X POST "${HUB_BASE_URL%/}/api/ci/code-review/app-token") || APP_JSON=''
+          rm -f "$APP_AUTH_CFG"
+          FLAMINGO_APP_TOKEN=$(printf '%s' "$APP_JSON" | jq -r '.token // empty')
+          FLAMINGO_APP_LOGIN=$(printf '%s' "$APP_JSON" | jq -r '.login // empty')
+          [ -n "$FLAMINGO_APP_TOKEN" ] && [ -n "$FLAMINGO_APP_LOGIN" ] || { echo "::error::the hub answered no Flamingo app token"; exit 1; }
+          echo "::add-mask::$FLAMINGO_APP_TOKEN"
+          export FLAMINGO_APP_TOKEN FLAMINGO_APP_LOGIN
+          node /tmp/code-review-post.mjs
 
       # TWO steps, one per outcome, because the reason has to be EXACT and a
       # status function (cancelled()) is only valid in an if: condition, never
@@ -1925,37 +2010,48 @@ jobs:
       - name: Close out the running comment (cancelled)
         if: cancelled() && (github.event_name == 'pull_request' || needs.resolve_command.outputs.pr_number != '') && steps.rules.outputs.skip != 'true' && steps.post.outcome != 'success'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number || needs.resolve_command.outputs.pr_number }}
           WF_RUN_ID: ${{ github.run_id }}
         run: |
-          if grep -aq -- "argv.includes('--resolve')" /tmp/code-review-post.mjs; then
-            node /tmp/code-review-post.mjs --resolve cancelled || true
-          else
-            echo "the hub's post.mjs predates --resolve — leaving it to the run that superseded this one"
-          fi
+          # The Flamingo app writes everything this step writes on the pull request.
+          case "${HUB_BASE_URL:-}" in https://*) ;; *) echo "::error::HUB_BASE_URL must be the hub's https origin"; exit 1 ;; esac
+          APP_AUTH_CFG=$(mktemp) && chmod 600 "$APP_AUTH_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" > "$APP_AUTH_CFG"
+          ID_TOKEN=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=flamingo-code-review" | jq -r '.value // empty')
+          [ -n "$ID_TOKEN" ] || { rm -f "$APP_AUTH_CFG"; echo "::error::GitHub issued no identity token (the job needs id-token: write)"; exit 1; }
+          echo "::add-mask::$ID_TOKEN"
+          printf 'header = "Authorization: Bearer %s"\n' "$ID_TOKEN" > "$APP_AUTH_CFG"
+          APP_JSON=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" -X POST "${HUB_BASE_URL%/}/api/ci/code-review/app-token") || APP_JSON=''
+          rm -f "$APP_AUTH_CFG"
+          FLAMINGO_APP_TOKEN=$(printf '%s' "$APP_JSON" | jq -r '.token // empty')
+          FLAMINGO_APP_LOGIN=$(printf '%s' "$APP_JSON" | jq -r '.login // empty')
+          [ -n "$FLAMINGO_APP_TOKEN" ] && [ -n "$FLAMINGO_APP_LOGIN" ] || { echo "::error::the hub answered no Flamingo app token"; exit 1; }
+          echo "::add-mask::$FLAMINGO_APP_TOKEN"
+          export FLAMINGO_APP_TOKEN FLAMINGO_APP_LOGIN
+          node /tmp/code-review-post.mjs --resolve cancelled || true
 
       - name: Close out the running comment (crashed)
         if: failure() && (github.event_name == 'pull_request' || needs.resolve_command.outputs.pr_number != '') && steps.rules.outputs.skip != 'true' && steps.post.outcome != 'success'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number || needs.resolve_command.outputs.pr_number }}
           WF_RUN_ID: ${{ github.run_id }}
-          REPO_FULL: ${{ github.repository }}
-          OUTCOME: crashed
         run: |
-          if grep -aq -- "argv.includes('--resolve')" /tmp/code-review-post.mjs; then
-            node /tmp/code-review-post.mjs --resolve crashed || true
-          else
-            echo "the hub's post.mjs predates --resolve — posting a standalone notice instead"
-            BODY=$(printf '%s\n%s\n%s\n\n%s' '<!-- flamingo-code-review -->' '<!-- flamingo-code-review no-verdict -->' '## 🦩 Flamingo Code Review' "**Did not finish on this push** ($OUTCOME). No findings were posted: this is an infrastructure state, not a clean review. See the [workflow run](${GITHUB_SERVER_URL:-https://github.com}/$REPO_FULL/actions/runs/$WF_RUN_ID).")
-            CURL_CFG=$(mktemp) && chmod 600 "$CURL_CFG"
-            trap 'rm -f "$CURL_CFG"' EXIT
-            printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN" > "$CURL_CFG"
-            curl -s -K "$CURL_CFG" -X POST "${GITHUB_API_URL:-https://api.github.com}/repos/$REPO_FULL/issues/$PR_NUMBER/comments" \
-              -H "Content-Type: application/json" \
-              --data "$(printf '%s' "$BODY" | jq -Rs '{body: .}')" > /dev/null || true
-          fi
+          # The Flamingo app writes everything this step writes on the pull request.
+          case "${HUB_BASE_URL:-}" in https://*) ;; *) echo "::error::HUB_BASE_URL must be the hub's https origin"; exit 1 ;; esac
+          APP_AUTH_CFG=$(mktemp) && chmod 600 "$APP_AUTH_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" > "$APP_AUTH_CFG"
+          ID_TOKEN=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=flamingo-code-review" | jq -r '.value // empty')
+          [ -n "$ID_TOKEN" ] || { rm -f "$APP_AUTH_CFG"; echo "::error::GitHub issued no identity token (the job needs id-token: write)"; exit 1; }
+          echo "::add-mask::$ID_TOKEN"
+          printf 'header = "Authorization: Bearer %s"\n' "$ID_TOKEN" > "$APP_AUTH_CFG"
+          APP_JSON=$(curl -sSf --max-time 30 -K "$APP_AUTH_CFG" -X POST "${HUB_BASE_URL%/}/api/ci/code-review/app-token") || APP_JSON=''
+          rm -f "$APP_AUTH_CFG"
+          FLAMINGO_APP_TOKEN=$(printf '%s' "$APP_JSON" | jq -r '.token // empty')
+          FLAMINGO_APP_LOGIN=$(printf '%s' "$APP_JSON" | jq -r '.login // empty')
+          [ -n "$FLAMINGO_APP_TOKEN" ] && [ -n "$FLAMINGO_APP_LOGIN" ] || { echo "::error::the hub answered no Flamingo app token"; exit 1; }
+          echo "::add-mask::$FLAMINGO_APP_TOKEN"
+          export FLAMINGO_APP_TOKEN FLAMINGO_APP_LOGIN
+          node /tmp/code-review-post.mjs --resolve crashed || true
 
       # The report script downloads FIRST (dedicated step above), so a missing
       # /tmp/code-review-report.sh here means the report-capability bootstrap
