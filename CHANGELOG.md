@@ -115,6 +115,22 @@ uses [Semantic Versioning](https://semver.org/).
   `AC_ARG_WITH` option and links to the `Makefile.am`s that `AC_CONFIG_FILES`
   generates.
 
+### Performance
+
+- **Dependency analysis no longer redoes the same scan per call site.** The
+  graph pass answered four questions by rescanning a whole scope, a whole file,
+  or every component for each call site, which made it quadratic in the number
+  of call sites: on one 42-file repository it spent 53 s of a 105 s pass
+  re-encoding the file for every node it read (578,809 times). `_get_node_text`
+  now encodes the file once (JS and TypeScript), receiver-type lookups build
+  their scope table once instead of walking the scope per call site (JS
+  `_find_new_initializer`, TypeScript `_find_declared_type`, Rust
+  `_struct_field_type`), and unresolved callees use a name index instead of
+  rescanning every component. The same graph comes out of the same repositories,
+  component for component: measured 9.2 s -> 0.6 s, 20.9 s -> 4.4 s, and
+  5.8 s -> 3.4 s on three repositories, with identical components, edges and
+  leaf nodes.
+
 ### Security
 
 - **Dependency security updates.** The pinned Python dependencies and the

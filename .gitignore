@@ -100,6 +100,9 @@ Thumbs.db
 !tests/test_pricing.py
 !tests/smoke_test_costs.py
 !tests/smoke_test_nested_checkouts.py
+!tests/test_graph_scan_memoisation.py
+!tests/test_graph_scan_memoisation_rust.py
+!tests/test_graph_scan_memoisation_ast_parser.py
 
 # Mermaid regression tests and development-only parser harness
 !tests/test_mermaid_validation.py

@@ -19,6 +19,12 @@ class TreeSitterJSAnalyzer:
     def __init__(self, file_path: str, content: str, repo_path: str = None):
         self.file_path = Path(file_path)
         self.content = content
+        # Encoded once: _get_node_text is called hundreds of thousands of times
+        # per build, and re-encoding the whole file on every call dominated the
+        # dependency-graph pass (measured 53 s of 105 s on one repository).
+        self._content_bytes = content.encode("utf8")
+        # scope key -> {variable name: constructor name} for _find_new_initializer.
+        self._new_initializers: dict = {}
         self.repo_path = repo_path or ""
         self.nodes: List[Node] = []
         self.call_relationships: List[CallRelationship] = []
@@ -636,19 +642,41 @@ class TreeSitterJSAnalyzer:
         return None
 
     def _find_new_initializer(self, scope_node, identifier: str) -> Optional[str]:
+        key = (scope_node.type, scope_node.start_byte, scope_node.end_byte)
+        table = self._new_initializers.get(key)
+        if table is None:
+            table = self._collect_new_initializers(scope_node)
+            self._new_initializers[key] = table
+        return table.get(identifier)
+
+    def _collect_new_initializers(self, scope_node) -> dict:
+        """Every name = new Ctor() in this scope, first declaration wins.
+
+        _receiver_class asks this question once per enclosing scope for every
+        call site, so the original per-call subtree walk was O(call sites x
+        scope size): 5298 walks and 52M list operations on one repository.
+        The answer only depends on the scope, so it is built once per scope.
+
+        The traversal order is kept identical to the walk this replaced (LIFO
+        stack, children pushed in order), because a name declared twice must
+        still resolve to the same initializer it did before.
+        """
+        table: dict = {}
         stack = [scope_node]
         while stack:
             current = stack.pop()
             if current.type == "variable_declarator":
                 name_node = self._find_child_by_type(current, "identifier")
-                if name_node is not None and self._get_node_text(name_node) == identifier:
-                    new_expr = self._find_child_by_type(current, "new_expression")
-                    if new_expr is not None:
-                        ctor = self._find_child_by_type(new_expr, "identifier")
-                        if ctor is not None:
-                            return self._get_node_text(ctor)
+                if name_node is not None:
+                    name = self._get_node_text(name_node)
+                    if name not in table:
+                        new_expr = self._find_child_by_type(current, "new_expression")
+                        if new_expr is not None:
+                            ctor = self._find_child_by_type(new_expr, "identifier")
+                            if ctor is not None:
+                                table[name] = self._get_node_text(ctor)
             stack.extend(current.children)
-        return None
+        return table
 
     def _extract_jsdoc_type_dependencies(self, node, caller_name: str) -> None:
         """Extract type dependencies from JSDoc comments."""
@@ -819,9 +847,7 @@ class TreeSitterJSAnalyzer:
         return None
 
     def _get_node_text(self, node) -> str:
-        start_byte = node.start_byte
-        end_byte = node.end_byte
-        return self.content.encode("utf8")[start_byte:end_byte].decode("utf8")
+        return self._content_bytes[node.start_byte : node.end_byte].decode("utf8")
 
     def _find_containing_class_name(self, method_node) -> Optional[str]:
         current = method_node.parent

@@ -19,6 +19,12 @@ class TreeSitterTSAnalyzer:
     def __init__(self, file_path: str, content: str, repo_path: str = None):
         self.file_path = Path(file_path)
         self.content = content
+        # Encoded once: _get_node_text is called hundreds of thousands of times
+        # per build, and re-encoding the whole file on every call dominated the
+        # dependency-graph pass.
+        self._content_bytes = content.encode("utf8")
+        # scope key -> {name: declared type} for _find_declared_type.
+        self._declared_types: dict = {}
         self.repo_path = repo_path or ""
         self.nodes: List[Node] = []
         self.call_relationships: List[CallRelationship] = []
@@ -1012,32 +1018,57 @@ class TreeSitterTSAnalyzer:
         return None
 
     def _find_declared_type(self, scope_node, identifier: str) -> Optional[str]:
+        key = (scope_node.type, scope_node.start_byte, scope_node.end_byte)
+        table = self._declared_types.get(key)
+        if table is None:
+            table = self._collect_declared_types(scope_node)
+            self._declared_types[key] = table
+        return table.get(identifier)
+
+    def _collect_declared_types(self, scope_node) -> dict:
+        """Every declared type in this scope, first declaration wins.
+
+        _infer_identifier_type walks the enclosing scopes for every call site,
+        so the original per-call subtree walk was O(call sites x scope size).
+        The answer only depends on the scope, so it is built once per scope.
+
+        The new-expression constructor still takes precedence over the type
+        annotation, and the traversal order is unchanged (LIFO stack, children
+        pushed in order), so a name declared twice keeps the type it had.
+        """
+        table: dict = {}
         stack = [scope_node]
         while stack:
             current = stack.pop()
             if current.type == "variable_declarator":
                 name_node = self._find_child_by_type(current, "identifier")
-                if name_node is not None and self._get_node_text(name_node) == identifier:
-                    new_expr = self._find_child_by_type(current, "new_expression")
-                    if new_expr is not None:
-                        for child in new_expr.children:
-                            if child.type in ("identifier", "type_identifier"):
-                                return self._get_node_text(child)
-                    annotation = self._find_child_by_type(current, "type_annotation")
-                    if annotation is not None:
-                        type_id = self._find_child_by_type(annotation, "type_identifier")
-                        if type_id is not None:
-                            return self._get_node_text(type_id)
+                if name_node is not None:
+                    name = self._get_node_text(name_node)
+                    if name not in table:
+                        new_expr = self._find_child_by_type(current, "new_expression")
+                        if new_expr is not None:
+                            for child in new_expr.children:
+                                if child.type in ("identifier", "type_identifier"):
+                                    table[name] = self._get_node_text(child)
+                                    break
+                        if name not in table:
+                            annotation = self._find_child_by_type(current, "type_annotation")
+                            if annotation is not None:
+                                type_id = self._find_child_by_type(annotation, "type_identifier")
+                                if type_id is not None:
+                                    table[name] = self._get_node_text(type_id)
             elif current.type in ("required_parameter", "optional_parameter"):
                 name_node = self._find_child_by_type(current, "identifier")
-                if name_node is not None and self._get_node_text(name_node) == identifier:
-                    annotation = self._find_child_by_type(current, "type_annotation")
-                    if annotation is not None:
-                        type_id = self._find_child_by_type(annotation, "type_identifier")
-                        if type_id is not None:
-                            return self._get_node_text(type_id)
+                if name_node is not None:
+                    name = self._get_node_text(name_node)
+                    if name not in table:
+                        annotation = self._find_child_by_type(current, "type_annotation")
+                        if annotation is not None:
+                            type_id = self._find_child_by_type(annotation, "type_identifier")
+                            if type_id is not None:
+                                table[name] = self._get_node_text(type_id)
             stack.extend(current.children)
-        return None
+        return table
 
     def _extract_new_relationship(self, node, caller_name: str, all_entities: dict) -> None:
         try:
@@ -1191,9 +1222,7 @@ class TreeSitterTSAnalyzer:
         return None
 
     def _get_node_text(self, node) -> str:
-        start_byte = node.start_byte
-        end_byte = node.end_byte
-        return self.content.encode("utf8")[start_byte:end_byte].decode("utf8")
+        return self._content_bytes[node.start_byte : node.end_byte].decode("utf8")
 
 
 def analyze_typescript_file_treesitter(

@@ -219,6 +219,8 @@ class TreeSitterRustAnalyzer:
         # Same-file symbol table keyed by logical name ("Foo", "Foo.bar").
         self.top_level_nodes: dict = {}
         self.seen_relationships: set = set()
+        # (owner, field) -> field type, filled on demand by _struct_field_type.
+        self._struct_fields: dict = {}
         self._analyze()
 
     # ------------------------------------------------------------------
@@ -747,6 +749,22 @@ class TreeSitterRustAnalyzer:
         return self._struct_field_type(root, owner, field_name)
 
     def _struct_field_type(self, root, owner: str, field_name: str) -> str | None:
+        """Field type of a struct field, scanned once per (owner, field).
+
+        The answer depends only on the owner and the field name: the scan
+        walks the whole file from its root and uses no positional context.
+        Callers ask it once per ``self.field.method()`` call site, so without
+        the cache it is O(call sites x file AST size) - a synthetic file took
+        48 ms / 781 ms / 15.0 s for 100 / 400 / 1600 calls.
+        """
+        key = (owner, field_name)
+        if key in self._struct_fields:
+            return self._struct_fields[key]
+        found = self._scan_struct_field_type(root, owner, field_name)
+        self._struct_fields[key] = found
+        return found
+
+    def _scan_struct_field_type(self, root, owner: str, field_name: str) -> str | None:
         stack = [root]
         while stack:
             n = stack.pop()

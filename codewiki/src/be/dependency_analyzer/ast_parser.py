@@ -161,6 +161,15 @@ class DependencyParser:
                 if module_path:
                     self.modules.add(module_path)
 
+        # name -> component id, built once. The lookup below used to rescan every
+        # component for each relationship the id map missed, which is
+        # O(unresolved relationships x components). First component wins, the
+        # same order the linear scan visited them in.
+        first_component_by_name: dict = {}
+        for comp_id, comp_node in self.components.items():
+            if comp_node.name not in first_component_by_name:
+                first_component_by_name[comp_node.name] = comp_id
+
         processed_relationships = 0
         for rel_dict in relationships:
             caller_id = rel_dict.get("caller", "")
@@ -170,10 +179,7 @@ class DependencyParser:
 
             callee_component_id = component_id_mapping.get(callee_id)
             if not callee_component_id:
-                for comp_id, comp_node in self.components.items():
-                    if comp_node.name == callee_id:
-                        callee_component_id = comp_id
-                        break
+                callee_component_id = first_component_by_name.get(callee_id)
 
             if (
                 caller_component_id
