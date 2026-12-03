@@ -81,6 +81,7 @@ Module names are provided in two forms:
 
 Rules:
 - ✅ **Headings**: Use display name - `# Gateway Service Core`, NOT `# gateway_service_core`
+- ✅ **Every heading in Title Case**: `## Architecture Overview`, `### How Requests Flow`, NOT `## Architecture overview` (short articles, conjunctions and prepositions stay lowercase unless first; names keep their owners' spelling: OpenFrame, macOS, CLI, API)
 - ✅ **Link text**: Use display name - `[Gateway Service Core](...)`, NOT `[gateway_service_core](...)`
 - ✅ **Body text**: Use display name - "The Gateway Service Core module...", NOT "The gateway_service_core module..."
 - ✅ **File creation**: Use raw module_name - `create_file("gateway_service_core.md", ...)`
@@ -412,6 +413,7 @@ Module names are provided in two forms:
 
 Rules:
 - ✅ **Headings**: Use display name - `# Gateway Service Core`, NOT `# gateway_service_core`
+- ✅ **Every heading in Title Case**: `## Architecture Overview`, `### How Requests Flow`, NOT `## Architecture overview` (short articles, conjunctions and prepositions stay lowercase unless first; names keep their owners' spelling: OpenFrame, macOS, CLI, API)
 - ✅ **Link text**: Use display name - `[Gateway Service Core](...)`, NOT `[gateway_service_core](...)`
 - ✅ **Body text**: Use display name - "The Gateway Service Core module...", NOT "The gateway_service_core module..."
 - ✅ **File creation**: Use raw module_name - `create_file("gateway_service_core.md", ...)`
@@ -625,6 +627,7 @@ CRITICAL: Follow these rules to avoid validation errors:
 3. **Mermaid Diagrams**: Only use supported types (graph, flowchart, sequenceDiagram, classDiagram, etc.)
    - ❌ DO NOT use: pyramid, mindmap, timeline, quadrantChart
    - Node labels with spaces MUST use brackets: `A["User Service"]`
+4. **Headings**: Write every heading in Title Case ("Architecture Overview", "Data Flow"): capitalize each word except short articles, conjunctions and prepositions ("a", "and", "of", "to", "in") that are not first. Keep names exactly as their owners spell them (OpenFrame, macOS, gRPC, CLI, API).
 </MARKDOWN_RULES>
 
 Provide `{{repo_name}}` repo structure and its core modules documentation:
@@ -664,6 +667,7 @@ CRITICAL: Follow these rules to avoid validation errors:
 3. **Mermaid Diagrams**: Only use supported types (graph, flowchart, sequenceDiagram, classDiagram, etc.)
    - ❌ DO NOT use: pyramid, mindmap, timeline, quadrantChart
    - Node labels with spaces MUST use brackets: `A["User Service"]`
+4. **Headings**: Write every heading in Title Case ("Architecture Overview", "Data Flow"): capitalize each word except short articles, conjunctions and prepositions ("a", "and", "of", "to", "in") that are not first. Keep names exactly as their owners spell them (OpenFrame, macOS, gRPC, CLI, API).
 </MARKDOWN_RULES>
 
 Provide repo structure and core components documentation of the {{display_name}} module:
