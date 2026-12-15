@@ -1,7 +1,7 @@
 ---
 name: codewiki-wiki-generator
 description: "Generate Wiki documentation for code repositories using CodeWiki MCP tools. Use this skill when the user asks to generate a Wiki, code documentation, repository documentation, or analyze codebase structure. Requires CodeWiki MCP server to be configured."
-version: 2.0.0
+version: 3.0.0
 ---
 
 # CodeWiki Documentation Generator
@@ -29,8 +29,10 @@ Before starting, confirm the CodeWiki MCP server is available. The MCP tool list
 If tools are unavailable, prompt the user to install and configure CodeWiki:
 
 ```bash
-git clone https://github.com/FSoft-AI4Code/CodeWiki.git
-cd CodeWiki && pip install -e .
+# Linux and macOS
+curl -fsSL https://raw.githubusercontent.com/FSoft-AI4Code/CodeWiki/main/install.sh | sh
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/FSoft-AI4Code/CodeWiki/main/install.ps1 | iex
 ```
 
 Then add to MCP configuration:

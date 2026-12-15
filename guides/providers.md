@@ -82,8 +82,8 @@ codewiki config set \
 Notes:
 
 - **Location.** `--google-location` accepts `global`, `us` or `eu`; it defaults
-  to `GOOGLE_CLOUD_LOCATION`, then `global`. `eu` and `us` need google-genai
-  2.x. `us-central1` does not serve Gemini 3.x.
+  to `GOOGLE_CLOUD_LOCATION`, then `global`. `us-central1` does not serve
+  Gemini 3.x.
 - **Project.** `--google-project` defaults to `GOOGLE_CLOUD_PROJECT`. With
   neither set, a run fails at startup.
 - **Fallback model.** It defaults to the main model, because the usual default
@@ -119,8 +119,11 @@ budget-friendly API access.
 ## Subscription mode (no API key)
 
 Subscription mode sends every LLM call through the local `claude` or `codex`
-CLI binary, using the [`caw`](https://github.com/zzjas/caw) library. You pay
-with your existing subscription instead of per token.
+CLI binary. The Python version did this with the
+[`caw`](https://github.com/zzjas/caw) library; the Rust build has the part of
+`caw` that CodeWiki uses built in, so there is nothing extra to install
+besides the `claude` or `codex` CLI. You pay with your existing subscription
+instead of per token.
 
 ```bash
 # Claude Code: install the CLI and run `claude login` first
@@ -186,20 +189,24 @@ API-equivalent estimate; your subscription is billed as usual.
 
 - **Claude Code** reports the cost itself.
 - **Codex** is priced from caw's rate table using the model Codex actually
-  runs (`--main-model`, or `model` in `~/.codex/config.toml`). When a model
-  has no rate, CodeWiki lists it as "cost unknown" instead of showing $0. Add
-  a rate with:
+  runs (`--main-model`, or `model` in `~/.codex/config.toml`). The table is
+  built into the program, and your own rates in caw's user configuration
+  (`~/.caw/config.json`, or `$CAW_HOME/config.json`) override it, field by
+  field. When a model has no rate, CodeWiki lists it as "cost unknown"
+  instead of showing $0. Add a rate under `pricing.codex.<model>`, in USD per
+  million tokens:
 
-  ```bash
-  caw pricing set codex <model> --input <usd/1M> --cached <usd/1M> --output <usd/1M>
+  ```json
+  {"pricing": {"codex": {"<model>": {"input": 1, "cached_input": 0.25, "output": 2}}}}
   ```
 
-For an opt-in live check, run
-`.venv/bin/python tests/smoke_test_costs.py --env-file /absolute/path/.env`
-from the project root. It maps `BASE_URL`, `API_KEY`, `MAIN_MODEL`, and
-`FALLBACK_MODEL` into an isolated temporary configuration, generates a tiny
-repository's docs, updates them, and checks an unchanged update. Its synthetic
-rates validate arithmetic rather than provider billing; logs redact credentials.
+  If you also have the Python `caw` command, `caw pricing set codex <model>
+  --input <usd/1M> --cached <usd/1M> --output <usd/1M>` writes the same file.
+  The Rust build does not include a `caw` command.
+
+The Python version had an opt-in live cost check (`tests/smoke_test_costs.py`).
+The Rust version does not have it; its offline tests (`cargo test`) check the
+cost arithmetic without calling a provider.
 
 ## Which model to use
 

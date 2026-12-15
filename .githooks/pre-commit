@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pre-commit lint gate. Runs the same ruff checks as CI on the Python files
+# Pre-commit lint gate. Runs the same rustfmt check as CI on the Rust files
 # staged for this commit and aborts the commit if any of them fail.
 #
 # Install once per clone:   git config core.hooksPath .githooks
@@ -10,46 +10,50 @@ set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
-# Python files that are added, copied, modified or renamed in the index.
+# Rust files that are added, copied, modified or renamed in the index.
 staged=()
 while IFS= read -r -d '' file; do
     staged+=("$file")
-done < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.py')
+done < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.rs')
 if [[ ${#staged[@]} -eq 0 ]]; then
     exit 0
 fi
 
-# Prefer the project venv, then PATH, then a module install.
-if [[ -x "$repo_root/.venv/bin/ruff" ]]; then
-    ruff=("$repo_root/.venv/bin/ruff")
-elif command -v ruff >/dev/null 2>&1; then
-    ruff=(ruff)
-elif python -m ruff --version >/dev/null 2>&1; then
-    ruff=(python -m ruff)
-else
-    echo "pre-commit: ruff is not installed. Install it with 'pip install ruff'" >&2
-    echo "pre-commit: (or 'pip install -e .[dev]') and retry the commit." >&2
+# rustfmt ships with the Rust toolchain (rustup component add rustfmt).
+if ! command -v rustfmt >/dev/null 2>&1; then
+    echo "pre-commit: rustfmt is not installed. Install it with 'rustup component add rustfmt'" >&2
+    echo "pre-commit: and retry the commit." >&2
     exit 1
 fi
 
-# Lint the staged blobs rather than the working tree so partially staged
-# files are judged on what will actually be committed.
+# The crates of this workspace use edition 2021 (see Cargo.toml).
+edition=2021
+
+# Check the staged blobs rather than the working tree so partially staged
+# files are judged on what will actually be committed. Each blob is formatted
+# alone from stdin (modules it declares are not followed; they are checked
+# when they are staged themselves) and compared with what is staged.
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-git checkout-index --prefix="$tmp/" -- "${staged[@]}"
-cp pyproject.toml "$tmp/pyproject.toml"
 
 status=0
-echo "pre-commit: ruff check on ${#staged[@]} staged Python file(s)"
-(cd "$tmp" && "${ruff[@]}" check "${staged[@]}") || status=1
-
-echo "pre-commit: ruff format --check"
-(cd "$tmp" && "${ruff[@]}" format --check "${staged[@]}") || status=1
+echo "pre-commit: rustfmt --check on ${#staged[@]} staged Rust file(s)"
+for file in "${staged[@]}"; do
+    git show ":$file" > "$tmp/staged.rs"
+    if ! rustfmt --edition "$edition" --emit stdout < "$tmp/staged.rs" > "$tmp/formatted.rs"; then
+        echo "pre-commit: rustfmt could not parse $file" >&2
+        status=1
+    elif ! cmp -s "$tmp/staged.rs" "$tmp/formatted.rs"; then
+        diff -u --label "a/$file" --label "b/$file" "$tmp/staged.rs" "$tmp/formatted.rs" || true
+        echo "pre-commit: $file is not formatted (diff above)" >&2
+        status=1
+    fi
+done
 
 if [[ $status -ne 0 ]]; then
     echo >&2
     echo "pre-commit: lint failed, commit aborted." >&2
-    echo "pre-commit: fix with 'ruff check --fix <files>' and 'ruff format <files>'," >&2
+    echo "pre-commit: fix with 'cargo fmt --all' (or 'rustfmt --edition $edition <files>')," >&2
     echo "pre-commit: then 'git add' the changes and commit again." >&2
     exit 1
 fi

@@ -1,20 +1,28 @@
 # CLI reference
 
-Every command and flag of the `codewiki` CLI, as of 2.0.0. For a short
+Every command and flag of the `codewiki` CLI, as of 3.0.0. For a short
 introduction, start with the [README](../README.md).
+
+This is the Rust build of CodeWiki. Its commands, flags, defaults and output
+are the same as those of the Python version, so scripts that call `codewiki`
+keep working. `codewiki --help` and `codewiki <command> --help` print the
+options of each command.
 
 Commands:
 
 | Command | What it does |
 | --- | --- |
 | `codewiki generate` | Build or update the documentation for the current directory |
+| `codewiki techdocs` | Export existing docs as a Backstage TechDocs project, with no LLM calls |
 | `codewiki config set` | Store provider, model, and token settings |
 | `codewiki config pricing set/show/remove` | Manage API model rates in USD per million tokens |
-| `codewiki config agent` | Store default include/exclude/focus/doc-type/instructions |
+| `codewiki config agent` | Store default include/exclude/focus/doc-type/instructions/language |
 | `codewiki config show` | Print the stored settings (`--json` for machine-readable output) |
-| `codewiki config validate` | Check the settings and test the provider connection (`--skip-api-test`, `--verbose`) |
+| `codewiki config validate` | Check the settings and test the provider connection (`--quick`, `--verbose`) |
+| `codewiki languages` | List the languages and file extensions CodeWiki reads (`--json` for machine-readable output) |
 | `codewiki mcp` | Start the MCP server for IDE agents, see [MCP / IDE-driven mode](mcp-ide-mode.md) |
-| `codewiki --version` | Print the installed version |
+| `codewiki version` | Print the version and a one-line description |
+| `codewiki --version` | Print the installed version (`CodeWiki CLI, version 3.0.0`) |
 
 ---
 
@@ -35,6 +43,22 @@ the repository first.
 | `--no-cache` | off | Ignore cached results and rebuild everything |
 | `--verbose`, `-v` | off | Show progress details and debug output |
 | `--prompt-caching` / `--no-prompt-caching` | enabled | Add prompt-cache breakpoints to agent calls. Falls back to normal calls if the provider rejects them |
+
+### Models and agent limits
+
+Override the stored settings of `codewiki config set` for one run.
+
+| Flag | Stored default | Meaning |
+| --- | --- | --- |
+| `--main-model NAME` | from config | Model for the documentation agents |
+| `--cluster-model NAME` | from config | Model for module clustering |
+| `--fallback-model NAME` | from config | Model used when the main model fails |
+| `--request-limit N` | `100` | Maximum model requests per agent run (at least 1) |
+| `--agent-retries N` | `3` | Retries for a failing agent tool call (0 or more) |
+
+At the end of a run, `codewiki generate` prints the LLM calls, the tokens
+used and the estimated cost, by model and phase, and keeps the same report in
+`metadata.json`. See [Cost tracking](providers.md#cost-tracking).
 
 ### What gets analyzed
 
@@ -66,11 +90,9 @@ Pattern rules:
   To document a nested checkout itself, run generation from that checkout.
   Ordinary untracked source files remain included.
 
-For an opt-in live boundary check, run
-`.venv/bin/python tests/smoke_test_nested_checkouts.py --provider codex --model gpt-6-luna`
-from the project root with an authenticated Codex CLI. It generates a temporary
-repository's documentation, checks the saved graph, and retains logs and artifacts
-without changing your stored CodeWiki settings.
+The Python version had an opt-in live smoke test for nested checkouts
+(`tests/smoke_test_nested_checkouts.py`). The Rust version does not have it;
+its offline tests (`cargo test`) cover the same `.gitignore` rules.
 
 ### Output language
 
@@ -143,6 +165,7 @@ everything. Details in [Incremental updates](incremental-updates.md).
 | `--tau-tree FLOAT` | `0.3` | Share of created, deleted, or re-clustered modules above which a full build runs |
 | `--k-hop N` | `1` | Dependency hops followed when collecting upstream interface changes |
 | `--max-diff-tokens N` | `8000` | Cap on one component diff inside a change report |
+| `--no-ownership-closure` | off | Do not give changed components that no module tracks an owner by the placement rules. Such changes then reach no page |
 
 ### Token limits
 
@@ -155,6 +178,8 @@ Override the stored limits for one run.
 | `--max-token-per-module N` | `36369` | Input-token threshold that triggers module clustering |
 | `--max-token-per-leaf-module N` | `8000` | Base code-token threshold to allow an agent to delegate |
 | `--max-depth N` | `2` | Maximum depth of the hierarchical decomposition |
+
+`--min-token-per-module` must be at least 1.
 
 Module sizes include all indexed components in the files a module owns, using
 the GPT-4 tokenizer. Both agent backends apply the minimum to new child pages
@@ -183,6 +208,7 @@ codewiki generate --instructions "Focus on public APIs and include usage example
 codewiki generate --language ja                     # docs in Japanese
 codewiki generate --flat                            # all pages in ./docs, no folders
 codewiki generate --max-tokens 16384 --max-depth 3
+codewiki generate --main-model claude-haiku-5-5 --cluster-model claude-haiku-5-5
 ```
 
 ---
@@ -221,12 +247,13 @@ keys you pass are changed. Provider examples are in [Providers](providers.md).
 | `--main-model NAME` | Model for module documentation |
 | `--cluster-model NAME` | Model for module clustering |
 | `--fallback-model NAME` | Model used when the main model fails |
-| `--aws-region REGION` | Bedrock only |
-| `--api-version VERSION` | Azure OpenAI only |
+| `--aws-region REGION` | Bedrock only. Default `us-east-1` |
+| `--api-version VERSION` | Azure OpenAI only. Default `2024-12-01-preview` |
 | `--azure-deployment NAME` | Azure OpenAI only |
 | `--google-project ID` | `google-vertex` only. Defaults to `GOOGLE_CLOUD_PROJECT` |
 | `--google-location LOC` | `google-vertex` only, e.g. `global`, `eu`, `us`. Defaults to `GOOGLE_CLOUD_LOCATION`, then `global` |
 | `--max-tokens N`, `--min-token-per-module N`, `--max-token-per-module N`, `--max-token-per-leaf-module N`, `--max-depth N` | Stored token limits, see the table above |
+| `--request-limit N`, `--agent-retries N` | Stored agent limits (defaults `100` and `3`), see [Models and agent limits](#models-and-agent-limits) |
 | `--use-gitignore` / `--no-gitignore` | Stored default for Git ignore handling |
 | `--prompt-caching` / `--no-prompt-caching` | Stored default for prompt caching |
 
@@ -237,6 +264,10 @@ Where things are stored:
   headless or container environments. Set `CODEWIKI_NO_KEYRING=1` to force the
   file.
 - **Settings and agent defaults**: `~/.codewiki/config.json`.
+
+The Rust build reads and writes these in the same format, and uses the same
+keychain service (`codewiki`) as the Python version. A configuration or key
+stored by one version works with the other.
 
 ## `codewiki config pricing`
 
@@ -276,8 +307,37 @@ codewiki config agent --clear    # remove all of them
 codewiki config show            # human-readable
 codewiki config show --json     # machine-readable
 codewiki config validate        # checks settings and calls the provider once
-codewiki config validate --skip-api-test --verbose
+codewiki config validate --quick --verbose   # no API call, show each step
 ```
+
+`config show` masks the API key (only its first and last 4 characters are
+shown).
+
+## `codewiki languages`
+
+New in 3.0. Lists the languages CodeWiki documents and the file extensions
+it reads. A repository needs at least one file with one of these extensions
+for `codewiki generate` to run.
+
+```bash
+codewiki languages            # a table: one line per language
+codewiki languages --json     # machine-readable
+```
+
+```json
+{
+  "languages": [
+    {"name": "Python", "extensions": [".py"]},
+    {"name": "JavaScript", "extensions": [".js", ".jsx"]}
+  ],
+  "extensions": [".c", ".cc", ".cpp", ".cs"]
+}
+```
+
+(The lists are shortened here.) `languages` is in a fixed order.
+`extensions` is every extension of every language, sorted. With `--json`
+nothing but the JSON is printed, so a script can parse the whole output. The
+command reads no configuration and needs no repository.
 
 ## `codewiki mcp`
 

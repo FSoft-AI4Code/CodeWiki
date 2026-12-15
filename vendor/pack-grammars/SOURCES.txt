@@ -1,0 +1,45 @@
+The seven tree-sitter grammars CodeWiki loads through the Python package tree-sitter-language-pack 1.23.1
+(PACK_GRAMMARS in codewiki/src/be/dependency_analyzer/utils/grammars.py).
+
+Where the files come from
+-------------------------
+The pack publishes, next to the libraries it downloads at run time, the C sources those libraries are built from:
+
+  https://github.com/xberg-io/tree-sitter-language-pack/releases/download/v1.23.1/parser-sources-1.23.1.tar.zst
+  sha256 5e0ce7d98b3f1fff1b597d17f1ddb2973a89a3bb472f9af7f942e0107229340f   (the .sha256 file next to it says the same)
+
+From that archive, unchanged:  parsers/<name>/src/{parser.c, scanner.c, tag.h, tree_sitter/*.h}
+and parsers/typescript/common/scanner.h (typescript/src/scanner.c includes "../common/scanner.h").
+Left out: queries/*.scm, common.mak, define-grammar.js (not used to parse).
+
+Do not take parser.c from the grammar repositories instead: the pack generates four of the seven again
+(dart, go, javascript, vue: ABI 14, where the repositories hold ABI 15), and its Go parser recovers from errors
+another way than the parser.c of the Go repository: on 2578 test inputs, 358 trees differ. (lean, zig and
+typescript are the repositories' own parser.c; typescript/src/scanner.c only has another include path.)
+
+Each LICENSE is the file of the grammar's repository at the revision the pack names (all MIT); their sha256 are
+the ones in sources/grammar_notices.json of the archive.
+
+name        repository                                              revision                                   ABI
+dart        https://github.com/UserNobody14/tree-sitter-dart        0038280b774b65c1b89ba7fec50624d8baed9fe1   14
+go          https://github.com/tree-sitter/tree-sitter-go           2346a3ab1bb3857b48b29d779a1ef9799a248cd7   14
+javascript  https://github.com/tree-sitter/tree-sitter-javascript   58404d8cf191d69f2674a8fd507bd5776f46cb11   14
+lean        https://github.com/Julian/tree-sitter-lean              916c44f4d89c970f66dd34a49e7ce848f4d29e72   15
+typescript  https://github.com/tree-sitter/tree-sitter-typescript   75b3874edb2dc714fb1fd77a32013d0f8699989f   14   (folder typescript/)
+vue         https://github.com/tree-sitter-grammars/tree-sitter-vue ce8011a414fdf8091f4e4071752efc376f4afb08   14
+zig         https://github.com/maxxnino/tree-sitter-zig             a80a6e9be81b33b182ce6305ae4ea28e29211bd5   14
+
+Identity of each build (what the Python pack reports for its library, and what these files give):
+
+name        node kinds   fields   parse states
+dart        529          23       4292
+go          219          35       1442
+javascript  265          36       1870
+lean        592          51       10243
+typescript  383          40       5870
+vue         67           0        170
+zig         270          12       2214
+
+Checked: each downloaded library of the pack (libtree_sitter_<name>.so, linux x86_64) against these files
+compiled into a program, both run by the crate tree-sitter 0.26.13, on 37,724 inputs (31,297 of them broken
+code): every node the same (type, named, bytes, rows and columns, field, error marks, child count).

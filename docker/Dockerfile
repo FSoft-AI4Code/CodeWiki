@@ -1,26 +1,30 @@
-FROM python:3.12-slim
+# Build stage: compile the Rust `codewiki` binary.
+# The tree-sitter grammars are compiled into the binary from vendor/ by build.rs,
+# and the HTML viewer templates from assets/ are embedded at build time, so the
+# image needs no grammar download and no Node.js at run time.
+FROM rust:1.99-slim-trixie AS build
 
-WORKDIR /app
+WORKDIR /src
 
-# Node.js/npm are needed at install time by PythonMonkey (mermaid-parser-py).
+COPY Cargo.toml Cargo.lock build.rs ./
+COPY src ./src
+COPY crates ./crates
+COPY assets ./assets
+COPY vendor ./vendor
+RUN cargo install --locked --path . --root /usr/local
+
+# Run stage: the binary plus Git, which CodeWiki calls to read the repository.
+FROM debian:trixie-slim
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git nodejs npm \
+    git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY --from=build /usr/local/bin/codewiki /usr/local/bin/codewiki
 
-# Preload the grammars used by the analyzers for offline repository analysis.
-RUN python -c "import tree_sitter_language_pack as t; t.download(['dart', 'go', 'javascript', 'lean', 'typescript', 'vue', 'zig'])"
-
-COPY codewiki ./codewiki
-COPY pyproject.toml README.md ./
-RUN pip install --no-cache-dir --no-deps .
-
-ENV PYTHONUNBUFFERED=1
 ENV CODEWIKI_NO_KEYRING=1
 
 # The target repository, including its generated docs, is mounted here.
 WORKDIR /workspace
-ENTRYPOINT ["python", "-m", "codewiki"]
+ENTRYPOINT ["codewiki"]
 CMD ["--help"]

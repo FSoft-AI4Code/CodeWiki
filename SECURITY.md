@@ -34,6 +34,9 @@ When reporting, please include as much of the following as you can:
 Security fixes are applied to the `main` branch and to the most recent
 release. Older versions are not maintained.
 
+The Python version (2.x, on the `python` branch) is not maintained and gets
+no security fixes. Move to 3.x.
+
 ## Scope
 
 CodeWiki clones or reads repositories that you point it at. In subscription
