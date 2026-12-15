@@ -1,0 +1,5276 @@
+[
+ {
+  "name": "id missing",
+  "answer": {
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "id null",
+  "answer": {
+   "id": null,
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "object missing",
+  "answer": {
+   "id": "chatcmpl-1",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "object other",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion.chunk",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value='chat.completion.chunk', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "created missing",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "created null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": null,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "created as text",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": "1700000000",
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "created as float",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000.5,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\ncreated\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1700000000.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_from_float"
+  }
+ },
+ {
+  "name": "model missing",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nmodel\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "model null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": null,
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nmodel\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "usage missing",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ]
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    0,
+    0,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "usage null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": null
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    0,
+    0,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "usage total_tokens missing",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nusage.total_tokens\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_type"
+  }
+ },
+ {
+  "name": "usage prompt_tokens as text",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": "100",
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "choice index missing",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_type"
+  }
+ },
+ {
+  "name": "choice index as text",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "0",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "finish_reason missing",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "finish_reason other",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "end_turn"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.finish_reason\n  Input should be 'stop', 'length', 'tool_calls', 'content_filter' or 'function_call' [type=literal_error, input_value='end_turn', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "finish_reason function_call",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "function_call"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "tool_call",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "function_call"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "role missing",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.role\n  Input should be 'assistant' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "role other",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "model",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.role\n  Input should be 'assistant' [type=literal_error, input_value='model', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "content missing",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "content as parts list",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "ok"
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.content\n  Input should be a valid string [type=string_type, input_value=[{'type': 'text', 'text': 'ok'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "tool_calls null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": null
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "tool_calls empty list",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": []
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "tool call without type",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "function": {
+         "name": "read_code_components",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.type\n  Input should be 'function' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': {...ponents'}, 'type': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tool call without id",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "read_code_components",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 4 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': None, 'function': ...s'}, 'type': 'function'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='function', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tool call with empty id",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "",
+        "type": "function",
+        "function": {
+         "name": "read_code_components",
+         "arguments": "{\"component_ids\": []}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    },
+    {
+     "kind": "tool-call",
+     "tool_name": "read_code_components",
+     "args": "{\"component_ids\": []}",
+     "tool_call_id": "pyd_ai_"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "tool call arguments as object",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "function",
+        "function": {
+         "name": "read_code_components",
+         "arguments": {
+          "component_ids": []
+         }
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.function.arguments\n  Input should be a valid string [type=string_type, input_value={'component_ids': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': {...s'}, 'type': 'function'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='function', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tool call arguments null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "function",
+        "function": {
+         "name": "read_code_components",
+         "arguments": null
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.function.arguments\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': {...s'}, 'type': 'function'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='function', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "extra unknown fields",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   },
+   "provider_specific": {
+    "x": 1
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "two choices",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    },
+    {
+     "index": 1,
+     "message": {
+      "role": "assistant",
+      "content": "second"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "error object with http 200",
+  "answer": {
+   "error": {
+    "message": "overloaded",
+    "code": 529
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 4 validation errors for ChatCompletion\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type\nmodel\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "choices null",
+  "answer": {
+   "id": "x",
+   "object": "chat.completion",
+   "created": 1,
+   "model": "m",
+   "choices": null
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type"
+  }
+ },
+ {
+  "name": "choices empty",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "IndexError",
+   "str": "list index out of range"
+  }
+ },
+ {
+  "name": "plain text 200",
+  "answer": "upstream says hello",
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint, expected JSON data"
+  }
+ },
+ {
+  "name": "choice index null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": null,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_type"
+  }
+ },
+ {
+  "name": "finish_reason null and no usage",
+  "answer": {
+   "id": "x",
+   "object": "chat.completion",
+   "created": 1,
+   "model": "m",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": null
+    }
+   ]
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "m",
+   "id": "x",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    0,
+    0,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "tc_no_type",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "function": {
+         "name": "r",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.type\n  Input should be 'function' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': {...me': 'r'}, 'type': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tc_no_id",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "type": "function",
+        "function": {
+         "name": "r",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 4 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': None, 'function': ...r'}, 'type': 'function'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='function', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tc_args_obj",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "function",
+        "function": {
+         "name": "r",
+         "arguments": {
+          "component_ids": []
+         }
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.function.arguments\n  Input should be a valid string [type=string_type, input_value={'component_ids': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': {...r'}, 'type': 'function'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='function', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tc_args_null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "function",
+        "function": {
+         "name": "r",
+         "arguments": null
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.function.arguments\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': {...r'}, 'type': 'function'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='function', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "error200",
+  "answer": {
+   "error": {
+    "message": "overloaded",
+    "code": 529
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 4 validation errors for ChatCompletion\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type\nmodel\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "empty_obj",
+  "answer": {},
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 4 validation errors for ChatCompletion\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type\nmodel\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "list",
+  "answer": [
+   1,
+   2
+  ],
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint, expected JSON data"
+  }
+ },
+ {
+  "name": "num",
+  "answer": 5,
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint, expected JSON data"
+  }
+ },
+ {
+  "name": "text",
+  "answer": "hello",
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint, expected JSON data"
+  }
+ },
+ {
+  "name": "choices_str",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": "x",
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "AttributeError",
+   "str": "'str' object has no attribute 'finish_reason'"
+  }
+ },
+ {
+  "name": "choice_null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    null
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0\n  Input should be a valid dictionary or instance of Choice [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "message_null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": null,
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message\n  Input should be a valid dictionary or instance of ChatCompletionMessage [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "message_missing",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message\n  Input should be a valid dictionary or instance of ChatCompletionMessage [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "long_content_list",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "a very long text that goes on and on and on for a while"
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.content\n  Input should be a valid string [type=string_type, input_value=[{'type': 'text', 'text':...on and on for a while'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "content_int",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": 5
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.content\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "usage_str",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": "x"
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nusage\n  Input should be a valid dictionary or instance of CompletionUsage [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "usage_empty",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {}
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nusage.completion_tokens\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_type\nusage.prompt_tokens\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_type\nusage.total_tokens\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_type"
+  }
+ },
+ {
+  "name": "index_float",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 1.5,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_from_float"
+  }
+ },
+ {
+  "name": "index_bool",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": true,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "index_badstr",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "x",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing"
+  }
+ },
+ {
+  "name": "id_int",
+  "answer": {
+   "id": 5,
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nid\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "created_bool",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": true,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "created_0",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 0,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "created_badstr",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": "abc",
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\ncreated\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing"
+  }
+ },
+ {
+  "name": "model_int",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": 5,
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nmodel\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "finish_int",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": 5
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.finish_reason\n  Input should be 'stop', 'length', 'tool_calls', 'content_filter' or 'function_call' [type=literal_error, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tc_list_str",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": "x"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.tool_calls\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type"
+  }
+ },
+ {
+  "name": "tc_item_null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       null
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 2 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall\n  Input should be a valid dictionary or instance of ChatCompletionMessageFunctionToolCall [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall\n  Input should be a valid dictionary or instance of ChatCompletionMessageCustomToolCall [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "tc_custom",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "custom",
+        "custom": {
+         "name": "r",
+         "input": "x"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "RuntimeError",
+   "str": "Custom tool calls are not supported"
+  }
+ },
+ {
+  "name": "tc_type_other",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "other",
+        "function": {
+         "name": "r",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.type\n  Input should be 'function' [type=literal_error, input_value='other', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': {...: 'r'}, 'type': 'other'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='other', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tc_no_function",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "function"
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.function\n  Input should be a valid dictionary or instance of Function [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': None, 'type': 'function'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='function', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tc_name_null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "function",
+        "function": {
+         "name": null,
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.function.name\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': {...ne}, 'type': 'function'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='function', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "reasoning",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "I should read A.",
+      "tool_calls": [
+       {
+        "id": "call_r",
+        "type": "function",
+        "function": {
+         "name": "read",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "tool_calls"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "thinking",
+     "content": "I should read A.",
+     "id": "reasoning_content",
+     "provider_name": "openai"
+    },
+    {
+     "kind": "tool-call",
+     "tool_name": "read",
+     "args": "{}",
+     "tool_call_id": "call_r"
+    }
+   ],
+   "finish": "tool_call",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "tool_calls"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "reasoning_field",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "x",
+      "reasoning": "R1",
+      "reasoning_content": "R2"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "thinking",
+     "content": "R1",
+     "id": "reasoning",
+     "provider_name": "openai"
+    },
+    {
+     "kind": "text",
+     "content": "x"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "reasoning_nonstr",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "x",
+      "reasoning_content": 5
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "x"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "think",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "<think>I should read A.</think>Reading."
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "thinking",
+     "content": "I should read A.",
+     "id": "content",
+     "provider_name": "openai"
+    },
+    {
+     "kind": "text",
+     "content": "Reading."
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "think2",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "pre <think>a</think> mid <think>b</think> post"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "pre "
+    },
+    {
+     "kind": "thinking",
+     "content": "a",
+     "id": "content",
+     "provider_name": "openai"
+    },
+    {
+     "kind": "text",
+     "content": " mid "
+    },
+    {
+     "kind": "thinking",
+     "content": "b",
+     "id": "content",
+     "provider_name": "openai"
+    },
+    {
+     "kind": "text",
+     "content": " post"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "think_open",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "<think>unclosed"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "unclosed"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "think_ws",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "\n<think>\nT\n</think>\n\nText"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "\n"
+    },
+    {
+     "kind": "thinking",
+     "content": "\nT\n",
+     "id": "content",
+     "provider_name": "openai"
+    },
+    {
+     "kind": "text",
+     "content": "\n\nText"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "refusal_empty",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "refusal": ""
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "refusal_int",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "refusal": 5
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.refusal\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "fr_null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": null
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "usage_full",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "x"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 300,
+    "completion_tokens": 7,
+    "total_tokens": 307,
+    "prompt_tokens_details": {
+     "cached_tokens": 120,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 3
+    }
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "x"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    300,
+    7,
+    120,
+    0,
+    {
+     "reasoning_tokens": 3
+    }
+   ]
+  }
+ },
+ {
+  "name": "usage_float",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "x"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 1.0,
+    "completion_tokens": 2,
+    "total_tokens": 3
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "x"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    1,
+    2,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "two_errors",
+  "answer": {
+   "object": "chat.completion",
+   "created": 1700000000,
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 2 validation errors for ChatCompletion\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nmodel\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "service_tier",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   },
+   "service_tier": "standard"
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "service_tier_int",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   },
+   "service_tier": 5
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nservice_tier\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "sysfp_int",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   },
+   "system_fingerprint": 5
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nsystem_fingerprint\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "logprobs_bad",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop",
+     "logprobs": 5
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.logprobs\n  Input should be a valid dictionary or instance of ChoiceLogprobs [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "no_choices_key",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type"
+  }
+ },
+ {
+  "name": "empty_choices",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "IndexError",
+   "str": "list index out of range"
+  }
+ },
+ {
+  "name": "long_str_obj",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value='xxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "unicode_obj",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "héllo\n",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value='héllo\\n', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "created_neg",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": -5,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "created_str_float",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": "1.5",
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\ncreated\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing"
+  }
+ },
+ {
+  "name": "created_float_whole",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000.0,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "index_str_whole",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": " 0 ",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "audio_bad",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "audio": 5
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.audio\n  Input should be a valid dictionary or instance of ChatCompletionAudio [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "function_call_bad",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "function_call": 5
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.function_call\n  Input should be a valid dictionary or instance of FunctionCall [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "annotations_bad",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "annotations": 5
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.annotations\n  Input should be a valid list [type=list_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type"
+  }
+ },
+ {
+  "name": "idx_1.0",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "1.0",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "idx_+1",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "+1",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "idx_1_000",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "1_000",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "idx_",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing"
+  }
+ },
+ {
+  "name": "idx_ ",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": " ",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing"
+  }
+ },
+ {
+  "name": "idx_-0",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "-0",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "idx_1e3",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "1e3",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='1e3', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing"
+  }
+ },
+ {
+  "name": "idx_0x10",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "0x10",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='0x10', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing"
+  }
+ },
+ {
+  "name": "idx_１",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "１",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='１', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing"
+  }
+ },
+ {
+  "name": "idx_1.5e0",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "1.5e0",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='1.5e0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing"
+  }
+ },
+ {
+  "name": "idx_99999999999999999999999",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": "99999999999999999999999",
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "idx_bigfloat",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 1e+30,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.index\n  Unable to parse input string as an integer, exceeded maximum size [type=int_parsing_size, input_value=1e+30, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing_size"
+  }
+ },
+ {
+  "name": "created_empty",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": "",
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "created_list",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": [
+    1
+   ],
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\ncreated\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_type"
+  }
+ },
+ {
+  "name": "created_false",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": false,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "obj_len48",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "obj_len49",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "obj_len50",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "obj_len51",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value='xxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "choice0_str",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    "x"
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "AttributeError",
+   "str": "'str' object has no attribute 'finish_reason'"
+  }
+ },
+ {
+  "name": "choice0_int",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    5
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "AttributeError",
+   "str": "'int' object has no attribute 'finish_reason'"
+  }
+ },
+ {
+  "name": "choice0_list",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    [
+     1
+    ]
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "AttributeError",
+   "str": "'list' object has no attribute 'finish_reason'"
+  }
+ },
+ {
+  "name": "choice0_emptystr",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    ""
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0\n  Input should be a valid dictionary or instance of Choice [type=model_type, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "choices_dict",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": {
+    "a": 1
+   },
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "KeyError",
+   "str": "0"
+  }
+ },
+ {
+  "name": "choices_int",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": 5,
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "TypeError",
+   "str": "'int' object is not subscriptable"
+  }
+ },
+ {
+  "name": "choices_true",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": true,
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "TypeError",
+   "str": "'bool' object is not subscriptable"
+  }
+ },
+ {
+  "name": "choice1_fr_null",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    },
+    {
+     "index": 1,
+     "message": {
+      "role": "assistant",
+      "content": "s"
+     },
+     "finish_reason": null
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.1.finish_reason\n  Input should be 'stop', 'length', 'tool_calls', 'content_filter' or 'function_call' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "choice1_bad",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    },
+    null
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.1\n  Input should be a valid dictionary or instance of Choice [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "custom_ok",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "custom",
+        "custom": {
+         "name": "r",
+         "input": "x"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "RuntimeError",
+   "str": "Custom tool calls are not supported"
+  }
+ },
+ {
+  "name": "custom_bad",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "custom",
+        "custom": {
+         "name": "r"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.function\n  Field required [type=missing, input_value={'id': 'c', 'custom': {'i... 'r'}, 'type': 'custom'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.type\n  Input should be 'function' [type=literal_error, input_value='custom', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom.input\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "tc_extra_index",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "index": 0,
+        "id": "c",
+        "function": {
+         "name": "r",
+         "arguments": "{}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.type\n  Input should be 'function' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': {...type': None, 'index': 0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "reasoning_dict",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "x",
+      "reasoning": {
+       "a": 1
+      },
+      "reasoning_content": "R"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "thinking",
+     "content": "R",
+     "id": "reasoning_content",
+     "provider_name": "openai"
+    },
+    {
+     "kind": "text",
+     "content": "x"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "reasoning_empty",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "x",
+      "reasoning": "",
+      "reasoning_content": "R"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "thinking",
+     "content": "R",
+     "id": "reasoning_content",
+     "provider_name": "openai"
+    },
+    {
+     "kind": "text",
+     "content": "x"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "usage_details_bad",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120,
+    "prompt_tokens_details": "x"
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nusage.prompt_tokens_details\n  Input should be a valid dictionary or instance of PromptTokensDetails [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "usage_details_inner_bad",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120,
+    "completion_tokens_details": {
+     "reasoning_tokens": "x",
+     "foo": "bar",
+     "baz": 3
+    }
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nusage.completion_tokens_details.reasoning_tokens\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing"
+  }
+ },
+ {
+  "name": "usage_extras",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120,
+    "zz": 5,
+    "aa": true,
+    "ff": 1.5,
+    "nn": null,
+    "ss": "s"
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {
+     "zz": 5,
+     "aa": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "usage_list",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": [
+    1
+   ]
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nusage\n  Input should be a valid dictionary or instance of CompletionUsage [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "msg_str",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": "hi",
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message\n  Input should be a valid dictionary or instance of ChatCompletionMessage [type=model_type, input_value='hi', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "fr_empty_str",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": ""
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.finish_reason\n  Input should be 'stop', 'length', 'tool_calls', 'content_filter' or 'function_call' [type=literal_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "content_empty_tool",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "function",
+        "function": {
+         "name": "r",
+         "arguments": ""
+        }
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "tool-call",
+     "tool_name": "r",
+     "args": "",
+     "tool_call_id": "c"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "logprobs",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop",
+     "logprobs": {
+      "content": [
+       {
+        "token": "o",
+        "bytes": [
+         111
+        ],
+        "logprob": -0.1,
+        "top_logprobs": [
+         {
+          "token": "o",
+          "bytes": [
+           111
+          ],
+          "logprob": -0.1
+         }
+        ]
+       }
+      ],
+      "refusal": null
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "logprobs": [
+     {
+      "token": "o",
+      "bytes": [
+       111
+      ],
+      "logprob": -0.1,
+      "top_logprobs": [
+       {
+        "token": "o",
+        "bytes": [
+         111
+        ],
+        "logprob": -0.1
+       }
+      ]
+     }
+    ],
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "fn_call_ok",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "function_call": {
+       "name": "a",
+       "arguments": "{}"
+      }
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "parts": [
+    {
+     "kind": "text",
+     "content": "ok"
+    }
+   ],
+   "finish": "stop",
+   "model": "served-model",
+   "id": "chatcmpl-1",
+   "details": {
+    "finish_reason": "stop"
+   },
+   "usage": [
+    100,
+    20,
+    0,
+    0,
+    {}
+   ]
+  }
+ },
+ {
+  "name": "fn_call_partial",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "function_call": {
+       "name": "a"
+      }
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.function_call.arguments\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "audio_partial",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "audio": {
+       "id": "a"
+      }
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.audio.data\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.audio.expires_at\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_type\nchoices.0.message.audio.transcript\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type"
+  }
+ },
+ {
+  "name": "annotations_items",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "annotations": [
+       5
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.message.annotations.0\n  Input should be a valid dictionary or instance of Annotation [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "lp_bad",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop",
+     "logprobs": {
+      "content": [
+       {
+        "token": 5,
+        "bytes": "x",
+        "logprob": "abc",
+        "top_logprobs": null
+       },
+       null
+      ],
+      "refusal": 5
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 6 validation errors for ChatCompletion\nchoices.0.logprobs.content.0.token\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.logprobs.content.0.bytes\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type\nchoices.0.logprobs.content.0.logprob\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/float_parsing\nchoices.0.logprobs.content.0.top_logprobs\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type\nchoices.0.logprobs.content.1\n  Input should be a valid dictionary or instance of ChatCompletionTokenLogprob [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type\nchoices.0.logprobs.refusal\n  Input should be a valid list [type=list_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type"
+  }
+ },
+ {
+  "name": "lp_bad2",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop",
+     "logprobs": {
+      "content": [
+       {
+        "token": "a",
+        "bytes": [
+         1,
+         "x",
+         2.5
+        ],
+        "logprob": [
+         1
+        ],
+        "top_logprobs": [
+         {
+          "token": "a",
+          "logprob": "1.5"
+         },
+         5
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 4 validation errors for ChatCompletion\nchoices.0.logprobs.content.0.bytes.1\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing\nchoices.0.logprobs.content.0.bytes.2\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_from_float\nchoices.0.logprobs.content.0.logprob\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.12/v/float_type\nchoices.0.logprobs.content.0.top_logprobs.1\n  Input should be a valid dictionary or instance of TopLogprob [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "ann_bad",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "annotations": [
+       {
+        "type": "x",
+        "url_citation": {
+         "end_index": "a"
+        }
+       },
+       {}
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 7 validation errors for ChatCompletion\nchoices.0.message.annotations.0.type\n  Input should be 'url_citation' [type=literal_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error\nchoices.0.message.annotations.0.url_citation.end_index\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing\nchoices.0.message.annotations.0.url_citation.start_index\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_type\nchoices.0.message.annotations.0.url_citation.title\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.annotations.0.url_citation.url\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.annotations.1.type\n  Input should be 'url_citation' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error\nchoices.0.message.annotations.1.url_citation\n  Input should be a valid dictionary or instance of AnnotationURLCitation [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "tc_fn_extra",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": 5,
+        "type": "function",
+        "function": {
+         "name": "r",
+         "arguments": "{}",
+         "x": 1
+        },
+        "y": 2
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 4 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 5, 'function': {'a...pe': 'function', 'y': 2}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='function', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tc_fn_str",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "function",
+        "function": "abc"
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.function\n  Input should be a valid dictionary or instance of Function [type=model_type, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Field required [type=missing, input_value={'id': 'c', 'function': 'abc', 'type': 'function'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.type\n  Input should be 'custom' [type=literal_error, input_value='function', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "tc_custom_str",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       {
+        "id": "c",
+        "type": "custom",
+        "custom": "abc"
+       }
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 3 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.function\n  Field required [type=missing, input_value={'id': 'c', 'custom': 'abc', 'type': 'custom'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/missing\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall.type\n  Input should be 'function' [type=literal_error, input_value='custom', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall.custom\n  Input should be a valid dictionary or instance of Custom [type=model_type, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "tc_str",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "tool_calls": [
+       "abc"
+      ]
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 2 validation errors for ChatCompletion\nchoices.0.message.tool_calls.0.ChatCompletionMessageFunctionToolCall\n  Input should be a valid dictionary or instance of ChatCompletionMessageFunctionToolCall [type=model_type, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type\nchoices.0.message.tool_calls.0.ChatCompletionMessageCustomToolCall\n  Input should be a valid dictionary or instance of ChatCompletionMessageCustomToolCall [type=model_type, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/model_type"
+  }
+ },
+ {
+  "name": "fr_float",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": 1.5
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nchoices.0.finish_reason\n  Input should be 'stop', 'length', 'tool_calls', 'content_filter' or 'function_call' [type=literal_error, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ },
+ {
+  "name": "created_big",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": 1e+19,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\ncreated\n  Unable to parse input string as an integer, exceeded maximum size [type=int_parsing_size, input_value=1e+19, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing_size"
+  }
+ },
+ {
+  "name": "created_bigneg",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "chat.completion",
+   "created": -1e+19,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\ncreated\n  Unable to parse input string as an integer, exceeded maximum size [type=int_parsing_size, input_value=-1e+19, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.12/v/int_parsing_size"
+  }
+ },
+ {
+  "name": "str_quote",
+  "answer": {
+   "id": "chatcmpl-1",
+   "object": "it's",
+   "created": 1700000000,
+   "model": "served-model",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 20,
+    "total_tokens": 120
+   }
+  },
+  "expect": {
+   "raises": "UnexpectedModelBehavior",
+   "str": "Invalid response from openai chat completions endpoint: 1 validation error for ChatCompletion\nobject\n  Input should be 'chat.completion' [type=literal_error, input_value=\"it's\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/literal_error"
+  }
+ }
+]

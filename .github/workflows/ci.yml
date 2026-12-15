@@ -5,47 +5,55 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-jobs:
-  mermaid:
-    name: Mermaid syntax
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: tests/mermaid/package-lock.json
-      - run: npm ci --prefix tests/mermaid --ignore-scripts --no-audit --no-fund
-      - run: npm test --prefix tests/mermaid
+env:
+  CARGO_TERM_COLOR: always
 
+jobs:
   test:
-    name: Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - name: Install dependencies
+      - name: Install Rust
         run: |
-          pip install -r requirements.txt
-          pip install pytest pytest-asyncio pytest-cov ruff
-          pip install -e . --no-deps
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-
+
+      - name: Build
+        run: cargo build --workspace --locked
 
       - name: Run tests
-        run: pytest -p no:cacheprovider -o addopts="" tests/ -q
+        run: cargo test --workspace --locked
+
+      - name: Smoke test the program
+        run: |
+          cargo run --locked --quiet --bin codewiki -- --version
+          cargo run --locked --quiet --bin codewiki -- languages --json
 
   lint:
     name: Lint
@@ -56,14 +64,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Install rustfmt
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt
+          rustup default stable
 
-      - name: Install ruff
-        run: pip install ruff
-
-      - name: Collect changed Python files
+      - name: Collect changed Rust files
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -75,15 +81,10 @@ jobs:
             diff_range="${PUSH_BASE_SHA}..${GITHUB_SHA}"
           fi
 
-          git diff --name-only --diff-filter=ACMR -z "$diff_range" -- '*.py' \
-            > "$RUNNER_TEMP/changed-python-files"
+          git diff --name-only --diff-filter=ACMR -z "$diff_range" -- '*.rs' \
+            > "$RUNNER_TEMP/changed-rust-files"
 
-      - name: Ruff check changed files
+      - name: Rustfmt check changed files
         run: |
-          xargs -0 -r ruff check --output-format=github \
-            < "$RUNNER_TEMP/changed-python-files"
-
-      - name: Ruff format check changed files
-        run: |
-          xargs -0 -r ruff format --check \
-            < "$RUNNER_TEMP/changed-python-files"
+          xargs -0 -r rustfmt --check --edition 2021 \
+            < "$RUNNER_TEMP/changed-rust-files"

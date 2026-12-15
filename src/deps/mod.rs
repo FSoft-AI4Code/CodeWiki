@@ -1,0 +1,33 @@
+//! One module per third-party Python library of the source.
+//! A facade is the only code that names the crates chosen for its library.
+pub mod anthropic;
+pub mod caw;
+pub mod click;
+pub mod colorama;
+pub mod dotenv;
+pub mod genai;
+pub mod git;
+pub mod litellm;
+pub mod mcp;
+pub mod mermaid;
+pub mod openai;
+pub mod pathspec;
+pub mod pyast;
+pub mod pydantic_ai;
+pub mod pykeyring;
+pub mod requests;
+pub mod tiktoken;
+pub mod ts;
+pub mod ts_c;
+pub mod ts_c_sharp;
+pub mod ts_cpp;
+pub mod ts_java;
+pub mod ts_javascript;
+pub mod ts_kotlin;
+pub mod ts_pack;
+pub mod ts_php;
+pub mod ts_ruby;
+pub mod ts_rust;
+pub mod ts_scala;
+pub mod ts_typescript;
+pub mod yaml;

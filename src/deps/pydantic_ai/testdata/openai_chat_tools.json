@@ -1,0 +1,660 @@
+{
+ "definitions": [
+  {
+   "name": "read_code_components",
+   "description": "Read the code of a given list of component ids",
+   "parameters_json_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "component_ids": {
+      "description": "The ids of the components to read, e.g. [\"sweagent/types.py::AgentRunResult\", \"auth/middleware.py::verify_token\"] where the part before :: is the file path and the part after :: is the component name",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "component_ids"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "str_replace_editor",
+   "description": "Custom editing tool for viewing, creating and editing files\n    * State is persistent across command calls and discussions with the user\n    * If `path` is a file, `view` displays the result of applying `cat -n`. If `path` is a directory, `view` lists non-hidden files and directories (plus `.github`) up to 2 levels deep.\n    * The `create` command cannot be used if the specified `path` already exists as a file\n    * If a `command` generates a long output, it will be truncated and marked with `<response clipped>`\n    * The `undo_edit` command will revert the last edit made to the file at `path`\n    * Only `view` command is allowed when `working_dir` is `repo`.",
+   "parameters_json_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "working_dir": {
+      "description": "The working directory to use. Choose `repo` to view repository files (source code, and build/CI/container/manifest/config artifacts such as Dockerfile, Makefile, .github/workflows/*.yml, pyproject.toml), or `docs` to work with the generated documentation files.",
+      "enum": [
+       "repo",
+       "docs"
+      ],
+      "type": "string"
+     },
+     "command": {
+      "description": "The command to run. Allowed options are: `view`, `create`, `str_replace`, `insert`, `undo_edit`.",
+      "enum": [
+       "view",
+       "create",
+       "str_replace",
+       "insert",
+       "undo_edit"
+      ],
+      "type": "string"
+     },
+     "path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Path to file or directory, e.g. `./chat_core.md` or `./agents/`"
+     },
+     "file": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Alias for `path` parameter (for compatibility with some models)"
+     },
+     "file_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Required parameter of `create` command, with the content of the file to be created."
+     },
+     "view_range": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Optional parameter of `view` command when `path` points to a file. If none is given, the full file is shown. If provided, the file will be shown in the indicated line number range, e.g. [11, 12] will show lines 11 and 12. Indexing at 1 to start. Setting `[start_line, -1]` shows all lines from `start_line` to the end of the file."
+     },
+     "old_str": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Required parameter of `str_replace` command containing the string in `path` to replace."
+     },
+     "new_str": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Optional parameter of `str_replace` command containing the new string (if not given, no string will be added). Required parameter of `insert` command containing the string to insert."
+     },
+     "insert_line": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     }
+    },
+    "required": [
+     "working_dir",
+     "command"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "generate_sub_module_documentation",
+   "description": "Delegate documentation generation of sub-modules to sub-agents. Each sub-module will be documented separately.",
+   "parameters_json_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "sub_module_specs": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "description": "A dictionary mapping sub-module names to their core component IDs.\nExample: {\"authentication\": [\"auth_handler.py::AuthHandler\", \"auth_middleware.py::verify_token\"], \"database\": [\"db_client.py::DBClient\", \"models.py::UserModel\"]}\nEach key is a descriptive sub-module name, and the value is a list of component IDs from the current module's core components that belong to that sub-module.\nSub-module names must be unique across the whole wiki. A name already used by another module is\nprefixed with the current module name; a name that is already documented (plain or prefixed)\nis SKIPPED, not regenerated. The tool result reports the final file names actually saved and\nevery skipped request. Children below the configured minimum code-token size are\nmerged into a nearby sibling. Partitions with fewer than two viable children are\nrejected; document the module directly instead.",
+      "type": "object"
+     }
+    },
+    "required": [
+     "sub_module_specs"
+    ],
+    "type": "object"
+   }
+  }
+ ],
+ "tools_as_sent": [
+  {
+   "type": "function",
+   "function": {
+    "name": "read_code_components",
+    "description": "Read the code of a given list of component ids",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "component_ids": {
+       "description": "The ids of the components to read, e.g. [\"sweagent/types.py::AgentRunResult\", \"auth/middleware.py::verify_token\"] where the part before :: is the file path and the part after :: is the component name",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "component_ids"
+     ],
+     "type": "object"
+    },
+    "strict": true
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "str_replace_editor",
+    "description": "Custom editing tool for viewing, creating and editing files\n    * State is persistent across command calls and discussions with the user\n    * If `path` is a file, `view` displays the result of applying `cat -n`. If `path` is a directory, `view` lists non-hidden files and directories (plus `.github`) up to 2 levels deep.\n    * The `create` command cannot be used if the specified `path` already exists as a file\n    * If a `command` generates a long output, it will be truncated and marked with `<response clipped>`\n    * The `undo_edit` command will revert the last edit made to the file at `path`\n    * Only `view` command is allowed when `working_dir` is `repo`.",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "working_dir": {
+       "description": "The working directory to use. Choose `repo` to view repository files (source code, and build/CI/container/manifest/config artifacts such as Dockerfile, Makefile, .github/workflows/*.yml, pyproject.toml), or `docs` to work with the generated documentation files.",
+       "enum": [
+        "repo",
+        "docs"
+       ],
+       "type": "string"
+      },
+      "command": {
+       "description": "The command to run. Allowed options are: `view`, `create`, `str_replace`, `insert`, `undo_edit`.",
+       "enum": [
+        "view",
+        "create",
+        "str_replace",
+        "insert",
+        "undo_edit"
+       ],
+       "type": "string"
+      },
+      "path": {
+       "default": null,
+       "description": "Path to file or directory, e.g. `./chat_core.md` or `./agents/`",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "file": {
+       "default": null,
+       "description": "Alias for `path` parameter (for compatibility with some models)",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "file_text": {
+       "default": null,
+       "description": "Required parameter of `create` command, with the content of the file to be created.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "view_range": {
+       "default": null,
+       "description": "Optional parameter of `view` command when `path` points to a file. If none is given, the full file is shown. If provided, the file will be shown in the indicated line number range, e.g. [11, 12] will show lines 11 and 12. Indexing at 1 to start. Setting `[start_line, -1]` shows all lines from `start_line` to the end of the file.",
+       "anyOf": [
+        {
+         "items": {
+          "type": "integer"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "old_str": {
+       "default": null,
+       "description": "Required parameter of `str_replace` command containing the string in `path` to replace.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "new_str": {
+       "default": null,
+       "description": "Optional parameter of `str_replace` command containing the new string (if not given, no string will be added). Required parameter of `insert` command containing the string to insert.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "insert_line": {
+       "default": null,
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "working_dir",
+      "command"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "generate_sub_module_documentation",
+    "description": "Delegate documentation generation of sub-modules to sub-agents. Each sub-module will be documented separately.",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "sub_module_specs": {
+       "additionalProperties": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "description": "A dictionary mapping sub-module names to their core component IDs.\nExample: {\"authentication\": [\"auth_handler.py::AuthHandler\", \"auth_middleware.py::verify_token\"], \"database\": [\"db_client.py::DBClient\", \"models.py::UserModel\"]}\nEach key is a descriptive sub-module name, and the value is a list of component IDs from the current module's core components that belong to that sub-module.\nSub-module names must be unique across the whole wiki. A name already used by another module is\nprefixed with the current module name; a name that is already documented (plain or prefixed)\nis SKIPPED, not regenerated. The tool result reports the final file names actually saved and\nevery skipped request. Children below the configured minimum code-token size are\nmerged into a nearby sibling. Partitions with fewer than two viable children are\nrejected; document the module directly instead.",
+       "type": "object",
+       "properties": {}
+      }
+     },
+     "required": [
+      "sub_module_specs"
+     ],
+     "type": "object"
+    }
+   }
+  }
+ ],
+ "transformer": {
+  "plain": {
+   "in": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+   },
+   "strict": null,
+   "out": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+   },
+   "compatible": false
+  },
+  "nested_obj": {
+   "in": {
+    "properties": {
+     "a": {
+      "properties": {
+       "x": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "x"
+      ],
+      "type": "object"
+     },
+     "b": {
+      "minLength": 2,
+      "type": "string"
+     }
+    },
+    "required": [
+     "a",
+     "b"
+    ],
+    "type": "object"
+   },
+   "strict": null,
+   "out": {
+    "properties": {
+     "a": {
+      "properties": {
+       "x": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "x"
+      ],
+      "type": "object",
+      "additionalProperties": false
+     },
+     "b": {
+      "minLength": 2,
+      "type": "string"
+     }
+    },
+    "required": [
+     "a",
+     "b"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "compatible": false
+  },
+  "strict_true": {
+   "in": {
+    "additionalProperties": false,
+    "properties": {
+     "p": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "D"
+     },
+     "q": {
+      "format": "uri",
+      "type": "string",
+      "maxLength": 3
+     }
+    },
+    "required": [
+     "q"
+    ],
+    "type": "object"
+   },
+   "strict": true,
+   "out": {
+    "additionalProperties": false,
+    "properties": {
+     "p": {
+      "description": "D",
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "q": {
+      "type": "string",
+      "description": "maxLength=3, format=uri"
+     }
+    },
+    "required": [
+     "p",
+     "q"
+    ],
+    "type": "object"
+   },
+   "compatible": true
+  },
+  "single_union": {
+   "in": {
+    "properties": {
+     "p": {
+      "anyOf": [
+       {
+        "type": "string"
+       }
+      ],
+      "description": "D"
+     }
+    },
+    "required": [
+     "p"
+    ],
+    "type": "object",
+    "title": "T"
+   },
+   "strict": null,
+   "out": {
+    "properties": {
+     "p": {
+      "type": "string",
+      "description": "D"
+     }
+    },
+    "required": [
+     "p"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "compatible": true
+  },
+  "oneof": {
+   "in": {
+    "properties": {
+     "p": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ]
+     }
+    },
+    "required": [
+     "p"
+    ],
+    "type": "object"
+   },
+   "strict": null,
+   "out": {
+    "properties": {
+     "p": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ]
+     }
+    },
+    "required": [
+     "p"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "compatible": false
+  },
+  "array_items": {
+   "in": {
+    "properties": {
+     "p": {
+      "items": {
+       "properties": {},
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "p"
+    ],
+    "type": "object"
+   },
+   "strict": null,
+   "out": {
+    "properties": {
+     "p": {
+      "items": {
+       "properties": {},
+       "type": "object",
+       "additionalProperties": false
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "p"
+    ],
+    "type": "object",
+    "additionalProperties": false
+   },
+   "compatible": false
+  },
+  "refs": {
+   "in": {
+    "$defs": {
+     "Inner": {
+      "properties": {
+       "x": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "x"
+      ],
+      "title": "Inner",
+      "type": "object"
+     }
+    },
+    "properties": {
+     "i": {
+      "$ref": "#/$defs/Inner",
+      "description": "an inner"
+     }
+    },
+    "required": [
+     "i"
+    ],
+    "type": "object"
+   },
+   "strict": null,
+   "out": {
+    "properties": {
+     "i": {
+      "description": "an inner",
+      "anyOf": [
+       {
+        "$ref": "#/$defs/Inner"
+       }
+      ]
+     }
+    },
+    "required": [
+     "i"
+    ],
+    "type": "object",
+    "additionalProperties": false,
+    "$defs": {
+     "Inner": {
+      "properties": {
+       "x": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "x"
+      ],
+      "type": "object",
+      "additionalProperties": false
+     }
+    }
+   },
+   "compatible": true
+  },
+  "strict_false": {
+   "in": {
+    "properties": {
+     "p": {
+      "default": 1,
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "strict": false,
+   "out": {
+    "properties": {
+     "p": {
+      "default": 1,
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "compatible": true
+  }
+ }
+}

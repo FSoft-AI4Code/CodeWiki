@@ -14,8 +14,11 @@ one-shot, reproducible build.
 
 ## Setup
 
+Install `codewiki` (see the [README](../README.md#quick-start)) and make sure
+it is on your `PATH`:
+
 ```bash
-pip install git+https://github.com/FSoft-AI4Code/CodeWiki.git
+curl -fsSL https://raw.githubusercontent.com/FSoft-AI4Code/CodeWiki/main/install.sh | sh
 codewiki --version
 ```
 
@@ -165,10 +168,12 @@ docs/
 
 ## FAQ
 
-**The server does not start, missing dependencies.**
-Run `pip install -e .` (or the `pip install git+...` line above). The MCP
-server does not need the CLI-only packages, but it does need the tree-sitter
-grammars and the `mcp` package.
+**The server does not start.**
+Check that the IDE can find the program: run `codewiki --version` in a
+terminal, or put the full path of the program (for example
+`~/.cargo/bin/codewiki`) in `"command"`. The Rust build is one program with
+the tree-sitter grammars and the MCP server built in; there are no extra
+packages to install.
 
 **`analyze_repo` is slow.**
 Tree-sitter parsing of a repository above 100k lines usually finishes within
@@ -177,7 +182,9 @@ scope.
 
 **Mermaid validation errors.**
 The agent gets the validator's message back and fixes the diagram. If every
-diagram fails, check that `mermaid-py` is installed.
+diagram fails, check that the machine can reach the Mermaid rendering
+service (`https://mermaid.ink` by default, or the server named in
+`MERMAID_INK_SERVER`).
 
 **Documentation in another language.**
 Tell the agent: "Write the wiki in English" or "Use Chinese for the

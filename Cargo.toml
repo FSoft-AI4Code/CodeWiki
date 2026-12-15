@@ -1,0 +1,84 @@
+[package]
+name = "codewiki"
+version = "3.0.0"
+edition = "2021"
+build = "build.rs"
+license = "MIT"
+description = "Transform codebases into comprehensive documentation using AI-powered analysis"
+authors = ["CodeWiki Contributors"]
+readme = "README.md"
+homepage = "https://github.com/FSoft-AI4Code/CodeWiki"
+repository = "https://github.com/FSoft-AI4Code/CodeWiki"
+documentation = "https://github.com/FSoft-AI4Code/CodeWiki/blob/main/guides/README.md"
+keywords = ["documentation", "code-analysis", "ai", "llm", "developer-tools"]
+categories = ["development-tools", "command-line-utilities"]
+
+[lib]
+name = "codewiki"
+path = "src/lib.rs"
+
+[[bin]]
+name = "codewiki"
+path = "src/main.rs"
+
+[workspace]
+members = [".", "crates/codewiki-tests"]
+default-members = [".", "crates/codewiki-tests"]
+
+[dependencies]
+# HTTP, async, MCP
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "brotli", "charset", "deflate", "gzip", "json", "rustls", "system-proxy", "zstd"] }
+webpki-root-certs = "1"
+http = "1"
+tokio = { version = "1", features = ["io-std", "io-util", "macros", "net", "rt", "rt-multi-thread", "signal", "sync", "time"] }
+futures-util = "0.3"
+rmcp = { version = "3.12", default-features = false, features = ["server", "transport-streamable-http-server"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+aws-config = { version = "1.14", features = ["behavior-version-latest"] }
+aws-credential-types = "1.3"
+aws-sigv4 = "1.7"
+google-cloud-auth = "1.19"
+encoding_rs = "0.8"
+# data
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+yaml-rust2 = { version = "0.13", default-features = false }
+regex = "1"
+chrono = "0.4"
+chrono-tz = "0.10"
+uuid = { version = "1", features = ["v4"] }
+tempfile = "3"
+base64 = "0.22"
+tiktoken-rs = "0.12"
+terminal_size = "0.4"
+keyring = "4.2"
+keyring-core = "1.1"
+# code analysis
+tree-sitter = "=0.26.11"
+tree-sitter-language = "0.1"
+tree-sitter-c = "=0.21.4"
+tree-sitter-c-sharp = "=0.23.5"
+tree-sitter-cpp = "=0.23.4"
+tree-sitter-java = "=0.23.5"
+tree-sitter-kotlin-ng = "=1.1.0"
+tree-sitter-php = "=0.25.2"
+tree-sitter-ruby = "=0.23.1"
+tree-sitter-rust = "=0.23.2"
+tree-sitter-scala = "=0.23.4"
+tree-sitter-typescript = "=0.21.2"
+ruff_python_parser = { version = "=0.0.23", features = ["stacker"] }
+ruff_python_ast = "=0.0.23"
+ruff_text_size = "=0.0.23"
+
+# other packages
+fancy-regex = "0.19"
+sha1 = "0.10"
+sha2 = "0.11"
+jiff = "1"
+getrandom = "0.4"
+toml = "1"
+indexmap = "2"
+stacker = "0.1"
+
+[build-dependencies]
+cc = "1"

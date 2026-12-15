@@ -14,10 +14,12 @@ docker compose -f docker/docker-compose.yml build
 docker compose -f docker/docker-compose.yml run --rm codewiki
 ```
 
-The second command prints CLI help. The image includes Python 3.12, Git,
-Node.js/npm for dependency installation, the CodeWiki package, and predownloaded
-tree-sitter grammars. Its entry point is `python -m codewiki`; arguments passed
-to the container are CodeWiki arguments.
+The second command prints CLI help. `docker/Dockerfile` compiles the Rust
+`codewiki` program with Cargo in a build stage, then copies it into a small
+runtime image that also has Git. Python and Node.js are not in the image, and
+there are no grammars to download: the tree-sitter grammars and the HTML
+viewer templates are built into the program. Its entry point is `codewiki`;
+arguments passed to the container are CodeWiki arguments.
 
 ## Mount the target repository
 

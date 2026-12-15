@@ -1,0 +1,19 @@
+The JavaScript grammar of tree-sitter, release 0.21.4: the release of the Python package
+tree-sitter-javascript==0.21.4 that CodeWiki's requirements.txt pins.
+
+Taken, unchanged, from the crate file of crates.io:
+  https://static.crates.io/crates/tree-sitter-javascript/tree-sitter-javascript-0.21.4.crate
+  sha256 8710a71bc6779e33811a8067bdda3ed08bed1733296ff915e44faf60f8c533d7
+The same files are in https://github.com/tree-sitter/tree-sitter-javascript at the tag v0.21.4
+(commit d767b1a276a4e80d7a6be30bada3070740ba4fa2). LICENSE is the file of that tag (MIT).
+
+sha256 of the files:
+  0893967af117905843093e2b5a003448ef0dd4cda8d4dfea5eb18c0e476786fa  src/parser.c
+  ca4b2f1662679d9da842af91f59f0526d82d6fcb43a355a1a80d65ed02afe258  src/scanner.c
+  a3eb18ef034b3f4255b965a26caa276f9cfe13a79573b402f1a12dc5018052aa  src/tree_sitter/parser.h
+
+Why the files and not the crate: the crate tree-sitter-javascript 0.21.4 (and every 0.21.x) asks for the build
+tool `cc ~1.0.90`, and the crate tree-sitter 0.25 and later ask for `cc ^1.2`. Cargo holds one `cc` 1.x, so it
+cannot build the two together. The first release of the crate that builds with tree-sitter 0.26 is 0.23.0,
+and that is another grammar: it gives other trees for some code (see the probes p4a to p4d, `quirks`).
+parser.c is generated (by tree-sitter from grammar.js); do not edit it.

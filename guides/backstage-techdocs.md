@@ -84,7 +84,9 @@ npx @techdocs/cli publish --publisher-type <awsS3|googleGcs|...> --storage-name 
 ```
 
 `techdocs-cli generate` runs MkDocs in a Docker image by default. To build
-locally instead, run `pip install mkdocs-techdocs-core` and pass `--no-docker`.
+locally instead, install the MkDocs plugin with `pip install mkdocs-techdocs-core`
+and pass `--no-docker`. MkDocs is a Python tool of the Backstage side; the
+Rust `codewiki` itself needs no Python, also for `--techdocs`.
 
 ### Mermaid diagrams
 

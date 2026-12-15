@@ -4,7 +4,10 @@
 
 # Guides
 
-Hand-written guides for CodeWiki 2.0.
+Hand-written guides for CodeWiki 3.0, which is written in Rust. The
+`codewiki` command, its options and its output are the same as in the
+[Python version (2.x)](https://github.com/FSoft-AI4Code/CodeWiki/tree/python);
+only how you install, build and test it has changed.
 
 | Guide | Read it when you want to |
 | --- | --- |

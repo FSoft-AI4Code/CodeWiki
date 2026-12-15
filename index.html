@@ -847,12 +847,12 @@
     <div class="hero">
         <div class="hero-inner">
             <div class="hero-copy">
-                <div class="eyebrow">Open source · CodeWiki 2.0</div>
+                <div class="eyebrow">Open source · CodeWiki 3.0</div>
                 <h1>Turn source code into a <span>living technical wiki.</span></h1>
                 <p>CodeWiki maps the dependencies across an entire repository, then coordinates AI agents to explain its architecture, modules, and data flows.</p>
 
                 <div class="badges">
-                    <span class="badge">Python 3.12+</span>
+                    <span class="badge">One program, no runtime</span>
                     <span class="badge">11 languages</span>
                     <span class="badge">Incremental updates</span>
                     <span class="badge">MCP ready</span>
@@ -1179,18 +1179,20 @@
             
             <h3>Prerequisites</h3>
             <ul style="margin: 1rem 0 2rem 2rem; line-height: 2;">
-                <li>Python 3.12+</li>
-                <li>Node.js and npm at install time</li>
                 <li>Git</li>
                 <li>An LLM API key, or a Claude Code / Codex subscription, or an MCP-capable AI IDE</li>
             </ul>
 
             <h3>Installation</h3>
-            <pre><code># Install from source
-pip install git+https://github.com/FSoft-AI4Code/CodeWiki.git
+            <pre><code># Linux and macOS
+curl -fsSL https://raw.githubusercontent.com/FSoft-AI4Code/CodeWiki/main/install.sh | sh
+
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/FSoft-AI4Code/CodeWiki/main/install.ps1 | iex
 
 # Verify installation
 codewiki --version</code></pre>
+            <p>CodeWiki 3 is a single Rust program. The Python version (2.x) is no longer maintained; it still installs with <code>pip install git+https://github.com/FSoft-AI4Code/CodeWiki.git@python</code>.</p>
 
             <h3>Quick Start</h3>
             <p><strong>1. Configure CodeWiki:</strong></p>
@@ -1309,7 +1311,7 @@ codewiki generate --create-branch --github-pages --verbose</code></pre>
                 <div class="feature-card">
                     <div class="feature-icon">📝</div>
                     <h3>Changelog</h3>
-                    <p>What changed in 2.0.0</p>
+                    <p>What changed in 3.0.0</p>
                     <a href="https://github.com/FSoft-AI4Code/CodeWiki/blob/main/CHANGELOG.md" target="_blank" class="btn btn-primary" style="margin-top: 1rem; display: inline-block;">
                         CHANGELOG
                     </a>

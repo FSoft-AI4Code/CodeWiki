@@ -1,202 +1,241 @@
 # Development guide
 
-For people who want to change or extend CodeWiki.
+For people who want to change or extend CodeWiki. CodeWiki 3 is written in
+Rust. It is a rewrite of the Python version (2.x), which is frozen on the
+[`python` branch](https://github.com/FSoft-AI4Code/CodeWiki/tree/python).
+It keeps the same command line, configuration and output, so a change here
+should keep them the same unless it is meant to change them.
 
 ## Setup
 
+From a checkout of this repository:
+
 ```bash
-git clone https://github.com/FSoft-AI4Code/CodeWiki.git
-cd CodeWiki
-python3.12 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-codewiki --version               # 2.0.0
+cargo build --release            # target/release/codewiki
+./target/release/codewiki --version   # CodeWiki CLI, version 3.0.0
+cargo install --path .           # or install it on your PATH (~/.cargo/bin)
 ```
 
-Requirements: Python 3.12+, Git, and Node.js with npm at install time.
-Node.js is needed by PythonMonkey, which `mermaid-parser-py` pulls in.
-Diagram validation itself calls a remote rendering service, not a local
-Node process.
+Requirements: a stable Rust toolchain (the crates use edition 2021), a C
+compiler, and Git. The C compiler is needed because `build.rs` compiles the
+tree-sitter grammars kept under `vendor/` into the program. No Python or
+Node.js is needed. Diagram validation calls a remote rendering service
+(`https://mermaid.ink`, or the server in `MERMAID_INK_SERVER`), not a local
+process.
 
 ## Project layout
 
 ```
-codewiki/
-├── __init__.py                 # __version__
-├── cli/                        # the `codewiki` command
-│   ├── main.py                 # click group: generate, config, mcp, version
-│   ├── commands/               # generate.py, config.py
-│   ├── models/                 # config.py (AgentInstructions), job.py
-│   ├── adapters/doc_generator.py   # CLI -> backend Config bridge
-│   ├── config_manager.py       # ~/.codewiki/config.json + keychain
-│   ├── git_manager.py, html_generator.py
-│   └── utils/                  # fs, logging, progress, validation, repo_validator
-├── mcp/                        # MCP server for IDE agents
-│   ├── server.py               # tool registry (8 fine-grained + 2 legacy)
-│   ├── session.py, workspace.py
-│   └── tools/                  # analysis, code_reader, doc_writer, module_tree, prompt_server
-├── src/
-│   ├── config.py               # backend Config
-│   └── be/                     # generation pipeline
-│       ├── dependency_analyzer/
-│       │   ├── analyzers/      # one tree-sitter analyzer per language + artifact.py
-│       │   ├── analysis/       # repo walk, call-graph analysis, analysis service
-│       │   ├── models/         # Node, CallRelationship, ...
-│       │   ├── utils/          # patterns.py (extensions, ignore lists), external_symbols.py
-│       │   ├── ast_parser.py, dependency_graphs_builder.py
-│       │   ├── leaf_selection.py, topo_sort.py
-│       ├── cluster_modules.py  # hierarchical clustering, super-grouping, guaranteed artifact module
-│       ├── documentation_generator.py   # bottom-up page generation, overview, metadata
-│       ├── updater/            # component-level incremental updater (2.0)
-│       ├── agent_tools/        # read_code_components, str_replace_editor, sub-module delegation
-│       ├── backend.py          # LLMBackend abstraction + factory
-│       ├── pydantic_ai_backend.py       # API-key providers
-│       ├── google_provider.py  # google / google-vertex (Gemini API, Vertex AI)
-│       ├── caw_backend.py, caw_toolkit.py   # claude-code / codex subscription providers
-│       ├── prompt_template.py, llm_services.py, module_naming.py
-└── templates/                  # static GitHub Pages viewer and assets
+Cargo.toml                      # the codewiki crate and the workspace
+build.rs                        # compiles the vendored C grammars
+src/
+├── main.rs                     # the `codewiki` program
+├── lib.rs                      # the library behind it
+├── interface/
+│   ├── cli/                    # the `codewiki` command
+│   │   ├── main.rs             # command group: generate, config, techdocs, mcp, version; VERSION
+│   │   ├── commands/           # generate.rs, config.rs, techdocs.rs, languages.rs
+│   │   ├── models/             # config.rs (AgentInstructions), job.rs
+│   │   ├── adapters/doc_generator.rs   # CLI -> backend Config bridge
+│   │   ├── config_manager.rs   # ~/.codewiki/config.json + keychain
+│   │   ├── git_manager.rs, html_generator.rs, techdocs_generator.rs
+│   │   └── utils/              # fs, logging, progress, validation, repo_validator, ...
+│   └── mcp/                    # MCP server for IDE agents
+│       ├── server.rs           # tool registry (8 fine-grained + 2 legacy)
+│       ├── session.rs, workspace.rs
+│       └── tools/              # analysis, code_reader, doc_writer, module_tree, prompt_server
+├── analysis/                   # dependency analysis
+│   ├── analyzers/              # one tree-sitter analyzer per language + artifact.rs
+│   ├── analysis/               # repo walk, call-graph analysis, analysis service
+│   ├── models/                 # Node, CallRelationship, ...
+│   ├── utils/                  # patterns.rs (extensions, ignore lists), external_symbols.rs, grammars.rs
+│   ├── ast_parser.rs, dependency_graphs_builder.rs
+│   └── leaf_selection.rs, topo_sort.rs
+├── docgen/                     # documentation generation
+│   ├── config.rs               # backend Config
+│   ├── cluster_modules.rs      # hierarchical clustering, super-grouping, guaranteed artifact module
+│   ├── documentation_generator.rs   # bottom-up page generation, overview, metadata
+│   ├── updater/                # component-level incremental updater (2.0)
+│   └── prompt_template.rs, module_naming.rs, ...
+├── llm/                        # model and agent backends
+│   ├── agent_tools/            # read_code_components, str_replace_editor, sub-module delegation
+│   ├── backend.rs              # LLMBackend abstraction + factory
+│   ├── pydantic_ai_backend.rs  # API-key providers
+│   ├── google_provider.rs      # google / google-vertex (Gemini API, Vertex AI)
+│   ├── caw_backend.rs, caw_toolkit.rs   # claude-code / codex subscription providers
+│   └── llm_services.rs, pricing.rs, api_usage.rs
+├── deps/                       # our own code for what Python libraries did (click, keyring, caw, ...)
+└── py/                         # helpers that behave like the Python standard library
+assets/templates/github_pages/  # static GitHub Pages viewer and assets, built into the program
+vendor/                         # C sources of the grammars build.rs compiles
+crates/codewiki-tests/          # the test suite (cargo test)
 docker/                         # CLI image, Compose jobs, env.example
 guides/                         # these guides
 skills/                         # Claude skill for MCP-driven generation
-tests/
 ```
 
 ## How a build runs
 
-1. **Dependency analysis** (`src/be/dependency_analyzer/`). The repository is
-   walked, each source file is parsed with tree-sitter by its language
-   analyzer, and components (classes, functions, files) become nodes with
-   `depends_on` edges. Free functions become documentation units when the
-   project is function-centric. Calls into libraries are recognised by an
-   external symbol table and dropped from the graph. The artifact analyzer
-   then adds build, CI, container, packaging, manifest, config, schema, and
-   script files as nodes, with heuristic edges to the code they reference.
-2. **Leaf selection and clustering** (`leaf_selection.py`,
-   `cluster_modules.py`). Leaf candidates are chosen, an LLM groups them
-   into modules recursively down to `max_depth`, large top levels are
+1. **Dependency analysis** (`src/analysis/`). The repository is walked,
+   each source file is parsed with tree-sitter by its language analyzer, and
+   components (classes, functions, files) become nodes with `depends_on`
+   edges. Free functions become documentation units when the project is
+   function-centric. Calls into libraries are recognised by an external
+   symbol table and dropped from the graph. The artifact analyzer then adds
+   build, CI, container, packaging, manifest, config, schema, and script
+   files as nodes, with heuristic edges to the code they reference.
+2. **Leaf selection and clustering** (`analysis/leaf_selection.rs`,
+   `docgen/cluster_modules.rs`). Leaf candidates are chosen, an LLM groups
+   them into modules recursively down to `max_depth`, large top levels are
    super-grouped, and a guaranteed artifact module is inserted when
    clustering dropped most artifact nodes.
-3. **Documentation generation** (`documentation_generator.py`). Leaf modules
-   are written bottom-up by an agent that reads code through the agent
-   tools and writes through a Mermaid-validating editor. Parent pages are
-   written from child pages. The overview comes last. `metadata.json`
+3. **Documentation generation** (`docgen/documentation_generator.rs`). Leaf
+   modules are written bottom-up by an agent that reads code through the
+   agent tools and writes through a Mermaid-validating editor. Parent pages
+   are written from child pages. The overview comes last. `metadata.json`
    records the model, version, and commit.
-4. **Incremental update** (`updater/`), when `--update` is passed: diff the
-   saved graph against the fresh one, repair the module tree, build change
-   reports per leaf, decide between incremental and full, run one agent per
-   active leaf, then a stale-name scan. Every decision goes to
+4. **Incremental update** (`docgen/updater/`), when `--update` is passed:
+   diff the saved graph against the fresh one, repair the module tree, build
+   change reports per leaf, decide between incremental and full, run one
+   agent per active leaf, then a stale-name scan. Every decision goes to
    `update_record.json`.
 
 ## Backends
 
-`LLMBackend` (`backend.py`) has two implementations:
+The `LLMBackend` trait (`src/llm/backend.rs`) has two implementations:
 
-- `PydanticAIBackend`: the API-key path for `openai-compatible`,
-  `atlas-cloud`, `anthropic`, `bedrock`, `azure-openai`.
-- `CawBackend`: the subscription path for `claude-code` and `codex`. It
-  runs the module agent through the local CLI via the `caw` library and
-  exposes CodeWiki's tools to the CLI over MCP (`caw_toolkit.py`).
+- `PydanticAIBackend` (`pydantic_ai_backend.rs`): the API-key path for
+  `openai-compatible`, `atlas-cloud`, `anthropic`, `bedrock`, `azure-openai`.
+  For `google` and `google-vertex` its agent loops use a Gemini client
+  built in `google_provider.rs`.
+- `CawBackend` (`caw_backend.rs`): the subscription path for `claude-code`
+  and `codex`. It runs the module agent through the local CLI and exposes
+  CodeWiki's tools to the CLI over MCP (`caw_toolkit.rs`). The part of the
+  Python `caw` library that CodeWiki needs lives in `src/deps/caw/`.
 
 ## Agent instructions
 
-`AgentInstructions` (`cli/models/config.py`) carries include and exclude
-patterns, focus paths, doc type, custom instructions, and artifact
-excludes. It flows CLI flags -> persistent config -> backend `Config` ->
-dependency analyzer (file filtering) and prompts (custom instructions).
+`AgentInstructions` (`src/interface/cli/models/config.rs`) carries include
+and exclude patterns, focus paths, doc type, custom instructions, language,
+and artifact excludes. It flows CLI flags -> persistent config -> backend
+`Config` -> dependency analyzer (file filtering) and prompts (custom
+instructions).
 
 To add an option: add the field and its `to_dict`/`from_dict` handling in
-`cli/models/config.py`; add the flag in `cli/commands/generate.py` and, if
-it should persist, `cli/commands/config.py`; thread it through
-`cli/adapters/doc_generator.py` into `src/config.py`; use it where it
-matters (`dependency_analyzer/` for filtering, `prompt_template.py` for
-prompts).
+`src/interface/cli/models/config.rs`; add the flag in
+`src/interface/cli/commands/generate.rs` and, if it should persist,
+`src/interface/cli/commands/config.rs`; thread it through
+`src/interface/cli/adapters/doc_generator.rs` into `src/docgen/config.rs`;
+use it where it matters (`src/analysis/` for filtering,
+`src/docgen/prompt_template.rs` for prompts). Keep `config.json` readable by
+the Python version: add keys, do not rename them.
 
 ## Adding a language
 
-Analyzers are standalone classes, one file per language. Follow
-`analyzers/scala.py` (the newest one) as a template.
+Analyzers are standalone modules, one file per language. Follow
+`src/analysis/analyzers/scala.rs` (the newest one) as a template.
 
-1. **Grammar.** Add the `tree-sitter-<lang>` package to `pyproject.toml`
-   and `requirements.txt`, or take the grammar from
-   `tree-sitter-language-pack` (already a dependency) with
-   `get_pack_parser("<lang>")` from `utils/grammars.py`, as
-   `analyzers/dart.py` and `analyzers/go.py` do. Add the language and its
-   grammars to `PACK_GRAMMARS_BY_LANGUAGE` in the same file. The pack (1.x) downloads a grammar on first
-   use, so also add the name to the `t.download([...])` list in
-   `docker/Dockerfile`. `tests/test_pack_grammars.py` checks that the two
+1. **Grammar.** Either add the `tree-sitter-<lang>` crate to `Cargo.toml`
+   (pin the exact version: the analyzers depend on the node kinds of one
+   grammar release) with a small module `src/deps/ts_<lang>.rs` that hands
+   out its `Language`, as `src/deps/ts_scala.rs` does; or vendor the
+   grammar's C sources under `vendor/pack-grammars/<name>/src`, add it to
+   `PACK_GRAMMARS` in `build.rs` and to `BUILT_IN_GRAMMARS` and the entry
+   points in `src/deps/ts_pack.rs`, then load it with
+   `get_pack_parser("<lang>")` from `src/analysis/utils/grammars.rs`, as
+   `analyzers/dart.rs` and `analyzers/go.rs` do. Add the language and its
+   grammars to `PACK_GRAMMARS_BY_LANGUAGE` and `PACK_GRAMMARS` in that file.
+   The test `test_pack_grammars_equal_built_in_grammars` checks that the
    lists match.
-2. **Analyzer.** Create `analyzers/<lang>.py` with a
-   `TreeSitter<Lang>Analyzer` class that extracts components and
-   relationships, plus a module-level `analyze_<lang>_file(...)` function.
-3. **Dispatch.** In `analysis/call_graph_analyzer.py`, add an
-   `_analyze_<lang>_file` method and an `elif language == "<lang>"` branch
-   next to the others.
+2. **Analyzer.** Create `src/analysis/analyzers/<lang>.rs` (declared in
+   `analyzers/mod.rs`) with a `TreeSitter<Lang>Analyzer` struct that
+   extracts components and relationships, plus a public
+   `analyze_<lang>_file(...)` function.
+3. **Dispatch.** In `src/analysis/analysis/call_graph_analyzer.rs`, add an
+   `analyze_<lang>_file` method and a `"<lang>" => ...` arm next to the
+   others.
 4. **Register the language.** Add it to the supported-language lists in
-   `analysis/analysis_service.py`, the extension maps in
-   `utils/patterns.py` (`EXTENSION_TO_LANGUAGE`, include patterns), the
-   extension list in `ast_parser.py`, and the CLI validators
-   (`cli/utils/validation.py`, `cli/utils/repo_validator.py`).
-5. **Tests.** Add `tests/test_<lang>_analyzer.py` with small source
-   snippets that check component and edge extraction. See
-   `tests/test_scala_analyzer.py`, `tests/test_ruby_analyzer.py`,
-   `tests/test_rust_analyzer.py`, `tests/test_dart_analyzer.py`,
-   `tests/test_go_analyzer.py`, `tests/test_zig_analyzer.py`,
-   `tests/test_lean_analyzer.py`, and `tests/test_vue_analyzer.py`.
+   `analysis/analysis_service.rs`, the extension maps in
+   `src/analysis/utils/patterns.rs` (`CODE_EXTENSIONS`,
+   `DEFAULT_INCLUDE_PATTERNS`), and the CLI validators
+   (`src/interface/cli/utils/validation.rs`,
+   `src/interface/cli/utils/repo_validator.rs`).
+5. **Tests.** Add tests with small source snippets that check component and
+   edge extraction, either as a `#[cfg(test)] mod tests` in the analyzer
+   file or as `crates/codewiki-tests/tests/test_<lang>_analyzer.rs`. See
+   `test_scala_analyzer.rs` and `test_ruby_analyzer.rs`, and the test
+   modules of `analyzers/rust.rs` and `analyzers/go.rs`.
 6. **Docs.** Add the language to the README list.
 
 ## Tests and lint
 
 ```bash
-pytest -q -o addopts=""                 # whole suite, fast
-pytest tests/test_updater_orchestrator.py -q
-pytest --cov=codewiki tests/            # with coverage
-ruff check codewiki tests
-ruff format --check codewiki tests
+cargo test                                         # whole suite, offline, no API key
+cargo test -p codewiki-tests --test test_updater_orchestrator   # one test file
+cargo test -p codewiki analyzers::scala            # unit tests whose name matches
+cargo fmt --all -- --check                         # formatting
 ```
 
-CI (`.github/workflows/ci.yml`) runs on pushes and pull requests to `main`
-with Python 3.12: the test suite, then `ruff check` and `ruff format --check`
-on the Python files the change touched. The lint rule set is pinned in
-`pyproject.toml`.
+The tests need no network, no API key and no account: a test that needs a
+model answer uses a recorded or fake answer. Unit tests live next to the
+code in `src/` (`#[cfg(test)]` modules); the rest are in
+`crates/codewiki-tests/tests/`.
 
-The same two ruff checks run locally as a `pre-commit` hook. Enable it once
-per clone:
+CI (`.github/workflows/ci.yml`) runs on pushes and pull requests to
+`main`: `cargo build --workspace --locked` and
+`cargo test --workspace --locked`, then `rustfmt --check --edition 2021`
+on the Rust files the change touched.
+
+A `pre-commit` hook runs the same rustfmt check as CI. Enable it once per
+clone:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-The hook (`.githooks/pre-commit`) lints the staged content of every Python
-file in the commit and aborts the commit if either check fails. It uses
-`.venv/bin/ruff` when present, otherwise `ruff` on `PATH`. Fix the reported
-files with `ruff check --fix` and `ruff format`, stage them, and commit again.
-`git commit --no-verify` skips the hook; CI will still fail on the same errors.
+The hook (`.githooks/pre-commit`) checks the staged content of every Rust
+file in the commit with `rustfmt --check` (edition 2021) and aborts the
+commit if one is not formatted. It needs `rustfmt` on `PATH`
+(`rustup component add rustfmt`). Fix the reported files with
+`cargo fmt --all`, stage them, and commit again. `git commit --no-verify`
+skips the hook; CI will still fail on the same errors.
 
-Test files worth knowing: `test_artifact_analyzer.py`,
-`test_updater_*.py` with the toy repository in `updater_toy.py`,
-`test_cluster_partitioning.py`, `test_leaf_selection.py`,
-`test_gitignore_filtering.py`, `test_prompt_caching.py`,
-`smoke_test_mcp.py`.
+Test files worth knowing: `test_artifact_analyzer.rs`,
+`test_updater_*.rs` with the toy repository in `updater_toy/mod.rs`,
+`test_leaf_selection.rs`, `test_gitignore_filtering.rs`, `test_pricing.rs`,
+`test_techdocs.rs`, and `deps_mcp.rs` for the MCP protocol layer
+(`codewiki::deps::mcp`, tested with fake tools). The MCP server and its
+tools are tested by the unit tests (`#[cfg(test)]` modules) in
+`src/interface/mcp/server.rs` and `src/interface/mcp/tools/*.rs`.
 
 ## Releasing
 
-1. Bump `__version__` in `codewiki/__init__.py` and `version` in
-   `pyproject.toml`. `metadata.json` picks the version up from there.
+1. Bump `version` in `Cargo.toml` and in `crates/codewiki-tests/Cargo.toml`,
+   then run `cargo build` so `Cargo.lock` follows. `VERSION` in
+   `src/interface/cli/main.rs` is read from `Cargo.toml` at build time, and
+   `codewiki --version` and `metadata.json` take it from there.
 2. Add a section to `CHANGELOG.md`.
-3. Tag `vX.Y.Z` and create a GitHub release with the changelog section as
-   its notes.
+3. Tag `vX.Y.Z` and push the tag. The `Release` workflow
+   (`.github/workflows/release.yml`) checks that the tag matches
+   `Cargo.toml`, builds the program for Linux, macOS and Windows, and
+   publishes a GitHub release with the archives and their SHA-256 sums.
+   `install.sh` and `install.ps1` download from that release.
+4. A tag with a hyphen (`v3.1.0-rc.1`) becomes a pre-release. "Latest" does
+   not point at it; install it with `CODEWIKI_VERSION=v3.1.0-rc.1`.
 
 ## Debugging
 
 ```bash
 codewiki generate --verbose
-export CODEWIKI_LOG_LEVEL=DEBUG
 ```
+
+The old guide also named a `CODEWIKI_LOG_LEVEL` variable; the program does
+not read it, so use `--verbose`.
 
 Common problems:
 
-- **Tree-sitter parse errors**: check the file encoding (UTF-8 expected) and
-  that the grammar package for that language is installed.
+- **Tree-sitter parse errors**: check the file encoding (UTF-8 expected).
+  The grammars are built into the program, so there is nothing to install.
 - **Provider errors**: `codewiki config validate` tests the connection. In
   subscription mode, make sure `claude` or `codex` is on `PATH` and logged
   in.
@@ -204,6 +243,8 @@ Common problems:
   `--max-token-per-leaf-module`, or narrow with `--include`/`--focus`.
 - **Update did a full build**: read `fallback` in `update_record.json`. The
   change probably crossed `tau_full` or `tau_tree`.
+- **Build fails in `build.rs`**: a C compiler is missing, or a grammar's
+  `src/parser.c` is missing under `vendor/`. The error names the file.
 
 ## Contributing
 
