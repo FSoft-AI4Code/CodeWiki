@@ -98,6 +98,7 @@ Thumbs.db
 !tests/test_usage_ledger.py
 !tests/test_generation_metadata.py
 !tests/test_pricing.py
+!tests/test_gateway_config.py
 !tests/smoke_test_costs.py
 !tests/smoke_test_nested_checkouts.py
 

@@ -210,14 +210,14 @@ See [Backstage TechDocs](backstage-techdocs.md).
 
 ## `codewiki config set`
 
-Stores provider and model settings in `~/.codewiki/config.json`. Only the
-keys you pass are changed. Provider examples are in [Providers](providers.md).
+Stores provider and model settings in `~/.codewiki/config.json`. For endpoint
+and model defaults when switching providers, see [Providers](providers.md).
 
 | Flag | Meaning |
 | --- | --- |
-| `--provider NAME` | One of `openai-compatible` (default), `atlas-cloud`, `anthropic`, `bedrock`, `azure-openai`, `claude-code`, `codex`, `google`, `google-vertex` |
+| `--provider NAME` | One of `openai-compatible` (default), `atlas-cloud`, `xindu`, `anthropic`, `bedrock`, `azure-openai`, `claude-code`, `codex`, `google`, `google-vertex` |
 | `--api-key KEY` | API key. Stored in the system keychain when one is available |
-| `--base-url URL` | Provider endpoint. Set automatically for `atlas-cloud` |
+| `--base-url URL` | Provider endpoint. Set automatically for `atlas-cloud` and `xindu` |
 | `--main-model NAME` | Model for module documentation |
 | `--cluster-model NAME` | Model for module clustering |
 | `--fallback-model NAME` | Model used when the main model fails |

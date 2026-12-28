@@ -11,7 +11,11 @@ from typing import Optional, List
 from codewiki.cli.config_manager import ConfigManager
 from codewiki.cli.models.config import AgentInstructions
 from codewiki.src.language import normalize_language
-from codewiki.src.config import DEFAULT_MAX_TOKEN_PER_LEAF_MODULE
+from codewiki.src.config import (
+    ATLAS_CLOUD_BASE_URL,
+    DEFAULT_MAX_TOKEN_PER_LEAF_MODULE,
+    XINDU_BASE_URL,
+)
 from codewiki.cli.utils.errors import ConfigurationError, handle_error, EXIT_CONFIG_ERROR
 from codewiki.cli.utils.validation import (
     validate_url,
@@ -20,6 +24,12 @@ from codewiki.cli.utils.validation import (
     is_top_tier_model,
     mask_api_key,
 )
+
+
+GATEWAYS = {
+    "atlas-cloud": (ATLAS_CLOUD_BASE_URL, "ATLASCLOUD_API_KEY"),
+    "xindu": (XINDU_BASE_URL, "XINDU_API_KEY"),
+}
 
 
 def parse_patterns(patterns_str: str) -> List[str]:
@@ -55,7 +65,7 @@ def _pricing_provider(manager, provider):
     )
     supported = {
         "openai-compatible",
-        "atlas-cloud",
+        *GATEWAYS,
         "anthropic",
         "bedrock",
         "azure-openai",
@@ -176,7 +186,7 @@ def pricing_remove(model, provider):
     type=click.Choice(
         [
             "openai-compatible",
-            "atlas-cloud",
+            *GATEWAYS,
             "anthropic",
             "bedrock",
             "azure-openai",
@@ -190,6 +200,7 @@ def pricing_remove(model, provider):
     help=(
         "LLM provider type (default: openai-compatible). "
         "Use 'atlas-cloud' for Atlas Cloud (base URL auto-set; reads ATLASCLOUD_API_KEY). "
+        "Use 'xindu' for Xindu (base URL auto-set; reads XINDU_API_KEY). "
         "Use 'google' for the Gemini API (reads GEMINI_API_KEY / GOOGLE_API_KEY) or "
         "'google-vertex' for Vertex AI with Google credentials (no API key). "
         "Use 'claude-code' or 'codex' to run on a CLI subscription instead of an API key."
@@ -332,23 +343,27 @@ def config_set(
             click.echo("No options provided. Use --help for usage information.")
             sys.exit(EXIT_CONFIG_ERROR)
 
-        # Atlas Cloud convenience defaults: it's an OpenAI-compatible endpoint, so
-        # auto-fill its base URL and pull the API key from ATLASCLOUD_API_KEY when the
-        # user does not pass them explicitly.
-        if provider and provider.lower() == "atlas-cloud":
-            from codewiki.src.config import ATLAS_CLOUD_BASE_URL
-
-            if not base_url:
-                base_url = ATLAS_CLOUD_BASE_URL
-            if not api_key:
-                api_key = os.getenv("ATLASCLOUD_API_KEY")
+        from codewiki.src.be.backend import needs_api_key, needs_base_url
 
         manager = ConfigManager()
         manager.load()  # Load existing config if present
+        previous = manager.get_config()
+        if provider and provider in GATEWAYS:
+            endpoint, key_env = GATEWAYS[provider]
+            base_url = base_url or endpoint
+            if api_key is None and base_url.rstrip("/") == endpoint:
+                api_key = os.getenv(key_env)
+            if not api_key and not (
+                previous and previous.provider == provider and manager.get_api_key()
+            ):
+                raise ConfigurationError(f"--provider {provider} needs --api-key or {key_env}.")
+            if provider == "xindu" and (not previous or previous.provider != provider):
+                main_model = main_model or "gpt-6.3-astra"
+                cluster_model = cluster_model or main_model
+                fallback_model = fallback_model or main_model
 
         if provider and provider.lower() == "google" and not api_key:
             api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-            previous = manager.get_config()
             if not api_key and not (previous and previous.provider == "google"):
                 # The keyring has one key slot: reusing it would send another
                 # provider's key to Google.
@@ -356,6 +371,26 @@ def config_set(
                     "--provider google needs a Gemini API key: pass --api-key or set "
                     "GEMINI_API_KEY (or GOOGLE_API_KEY)."
                 )
+
+        # The keyring has a single slot. Never pair a new destination with the
+        # saved key, or a new provider's key with the previous provider's URL.
+        if previous:
+            target = provider or previous.provider
+            switching = target != previous.provider
+            if switching and needs_base_url(target) and previous.base_url and not base_url:
+                raise ConfigurationError(f"Pass --base-url when switching to {target}.")
+            changed_url = (
+                base_url
+                and previous.base_url
+                and (base_url.rstrip("/") != previous.base_url.rstrip("/"))
+            )
+            if (
+                (switching or changed_url)
+                and needs_api_key(target)
+                and not api_key
+                and manager.get_api_key()
+            ):
+                raise ConfigurationError("Pass --api-key when changing provider or endpoint.")
 
         # Validate inputs before saving
         validated_data = {}
