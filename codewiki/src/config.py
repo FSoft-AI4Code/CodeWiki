@@ -73,9 +73,9 @@ CLUSTER_MODEL = os.getenv("CLUSTER_MODEL", MAIN_MODEL)
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://0.0.0.0:4000/")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "sk-1234")
 
-# Atlas Cloud default endpoint (OpenAI-compatible). Used to auto-fill the base URL
-# when the user selects the `atlas-cloud` provider without passing --base-url.
+# OpenAI-compatible gateway defaults for the CLI.
 ATLAS_CLOUD_BASE_URL = "https://api.atlascloud.ai/v1"
+XINDU_BASE_URL = "https://xindu.xyz/v1"
 
 
 def validate_min_module_tokens(value: int) -> None:
@@ -100,7 +100,7 @@ class Config:
     fallback_model: str = FALLBACK_MODEL_1
     # Provider configuration
     provider: str = (
-        "openai-compatible"  # openai-compatible, atlas-cloud, anthropic, bedrock, azure-openai,
+        "openai-compatible"  # openai-compatible, atlas-cloud, xindu, anthropic, bedrock, azure-openai,
         # google, google-vertex
     )
     aws_region: str = "us-east-1"
@@ -294,7 +294,7 @@ class Config:
             main_model: Primary model
             cluster_model: Clustering model
             fallback_model: Fallback model
-            provider: LLM provider type (openai-compatible, atlas-cloud, anthropic, bedrock,
+            provider: LLM provider type (openai-compatible, atlas-cloud, xindu, anthropic, bedrock,
                 azure-openai, google, google-vertex)
             aws_region: AWS region for Bedrock provider
             api_version: Azure OpenAI API version

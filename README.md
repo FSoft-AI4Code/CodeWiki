@@ -69,7 +69,8 @@ codewiki config set --provider claude-code \
 ```
 
 Anthropic, Azure OpenAI, AWS Bedrock, Google (Gemini API and Vertex AI),
-Atlas Cloud, and Codex are also supported. See [Providers and models](./guides/providers.md).
+Atlas Cloud, [Xindu](./guides/providers.md#xindu), and Codex are also supported.
+See [Providers and models](./guides/providers.md).
 
 **3. Generate**
 

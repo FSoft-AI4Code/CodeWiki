@@ -1,13 +1,14 @@
 # Providers and models
 
 CodeWiki calls an LLM for module clustering and for writing each page. You
-pick where those calls go with `codewiki config set --provider ...`. Nine
+pick where those calls go with `codewiki config set --provider ...`. Ten
 providers are supported. Three of them need no API key at all.
 
 | Provider | Needs | Good for |
 | --- | --- | --- |
 | `openai-compatible` (default) | API key + base URL | Any OpenAI-style endpoint: OpenAI, a LiteLLM proxy, vLLM, OpenRouter, and so on |
 | `atlas-cloud` | API key | 300+ hosted models behind one OpenAI-compatible API |
+| `xindu` | API key | OpenAI-compatible Chat Completions through Xindu |
 | `anthropic` | API key | Direct Anthropic API |
 | `azure-openai` | API key + resource URL + deployment | Azure-hosted OpenAI models |
 | `bedrock` | AWS credentials + region | Anthropic and other models on AWS Bedrock |
@@ -16,8 +17,9 @@ providers are supported. Three of them need no API key at all.
 | `claude-code` | Claude Code CLI logged in | Run on a Claude Pro or Max subscription, no per-token billing |
 | `codex` | Codex CLI logged in | Run on a Codex subscription, no per-token billing |
 
-`config set` only changes the keys you pass. When you switch provider, pass
-`--main-model` and `--cluster-model` again so no old model name is left over.
+When switching API providers or changing an endpoint, supply the new key
+and base URL together unless the provider fills them in. Pass `--main-model`
+and `--cluster-model` again so no old model name is left over.
 
 ## API-key providers
 
@@ -115,6 +117,19 @@ Browse model IDs at the [models endpoint](https://api.atlascloud.ai/v1/models)
 and pick a strong coding model. Their
 [coding plan](https://www.atlascloud.ai/console/coding-plan) offers
 budget-friendly API access.
+
+### Xindu
+
+[Get an API key](https://xindu.xyz) and set `XINDU_API_KEY` in your shell
+or pass `--api-key` to `config set`. CodeWiki stores the key for later runs.
+
+```bash
+codewiki config set --provider xindu --main-model gpt-6.3-astra
+```
+
+The preset uses `https://xindu.xyz/v1`. On first selection, the main model
+defaults to `gpt-6.3-astra`. The cluster and fallback models default to the
+main model unless you set `--cluster-model` or `--fallback-model`.
 
 ## Subscription mode (no API key)
 
