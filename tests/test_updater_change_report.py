@@ -279,3 +279,15 @@ def test_closure_deleted_untracked_uses_old_graph():
     assert adopted[helper].deleted is True and adopted[helper].rule == "1:same_file"
     assert reports[("core", "api")].own == [helper]
     assert adopted[helper].to_dict()["deleted"] is True
+
+
+def test_untracked_context_uses_callers_from_both_snapshots():
+    helper = "src/util.py::helper"
+    old_g, new_g = _with_untracked_helper(helper, deps_of_handle=(REFRESH, helper))
+    new_g[HANDLE] = new_g[HANDLE].model_copy(update={"depends_on": {REFRESH}})
+    new_g[VALIDATE] = new_g[VALIDATE].model_copy(update={"depends_on": {helper}})
+
+    opts = UpdateOptions(use_up=False, use_ownership_closure=False)
+    _, reports = _reports_with_closure(old_g, new_g, opts)
+    assert reports[("core", "api")].context == [helper]
+    assert reports[("core", "auth")].context == [helper]

@@ -135,9 +135,13 @@ def build_reports(
 
     # Up: interface / deleted / renamed components used by this leaf's code.
     contract_moved = set(diff.interface) | set(diff.deleted) | set(diff.renamed.values())
-    if opts.use_up and contract_moved:
+    untracked = [cid for cid in diff.changed_ids if owner_of(cid) is None]
+    # Both propagation and context lookups need incoming edges. Index each
+    # snapshot once, and skip the cost for ordinary tracked body edits.
+    if (opts.use_up and contract_moved) or untracked:
         rev_old = T.reverse_edges(old_graph)
         rev_new = T.reverse_edges(new_graph)
+    if opts.use_up and contract_moved:
         old_ids_of_renames = {v: k for k, v in diff.renamed.items()}
         for cid in contract_moved:
             frontier = {cid}
@@ -165,16 +169,10 @@ def build_reports(
 
     # Untracked changed components that the closure could not place either:
     # context for the leaves owning their neighbours.
-    for cid in diff.changed_ids:
-        if owner_of(cid) is not None:
-            continue
+    for cid in untracked:
         neighbours = _out_edges(cid, old_graph, new_graph)
-        for other, node in new_graph.items():
-            if cid in (node.depends_on or ()):
-                neighbours.add(other)
-        for other, node in old_graph.items():
-            if cid in (node.depends_on or ()):
-                neighbours.add(other)
+        neighbours.update(rev_old.get(cid, ()))
+        neighbours.update(rev_new.get(cid, ()))
         for n in neighbours:
             p = T.resolve_owner(new_owner, n) or T.resolve_owner(old_owner, n)
             if p in reports and cid not in reports[p].context:
