@@ -143,6 +143,24 @@ everything. Details in [Incremental updates](incremental-updates.md).
 | `--tau-tree FLOAT` | `0.3` | Share of created, deleted, or re-clustered modules above which a full build runs |
 | `--k-hop N` | `1` | Dependency hops followed when collecting upstream interface changes |
 | `--max-diff-tokens N` | `8000` | Cap on one component diff inside a change report |
+| `--no-ownership-closure` | off | Skip assigning changed components to a module when none tracks them. These changes will not trigger a page update on their own. |
+
+### Models and agent limits
+
+These flags override the saved configuration for one run. For example, to
+limit each agent to 20 model requests and disable retries for failed tool calls:
+
+```bash
+codewiki generate --request-limit 20 --agent-retries 0
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--main-model NAME` | Model that writes the documentation |
+| `--cluster-model NAME` | Model that groups components into modules |
+| `--fallback-model NAME` | Model to use if the main model fails |
+| `--request-limit N` | Maximum model requests per agent run (at least 1). Each agent has its own limit. |
+| `--agent-retries N` | Retries per failed tool call (at least 0) |
 
 ### Token limits
 
